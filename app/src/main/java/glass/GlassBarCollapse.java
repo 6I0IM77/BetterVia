@@ -28,7 +28,7 @@ import utils.LogUtils;
 final class GlassBarCollapse {
 
     private static final String TAG = "[BetterVia][GlassBall]";
-    private static final float BALL_HEIGHT_RATIO = 0.71f;
+    private static final float BALL_HEIGHT_RATIO = 0.86f;
     private static final int COLLAPSE_MS = 280;
     private static final int EXPAND_MS = 320;
 
@@ -213,7 +213,8 @@ final class GlassBarCollapse {
             LogUtils.log(TAG + " 添加小球失败: " + t);
             return;
         }
-        GlassContrast.bind(b, b, false, true, true);
+        // 小球图标只跟随系统深浅色（深色白 / 浅色黑），不按背景亮度动态变色。
+        GlassContrast.bind(b, b, false, false, false);
         ball = b;
         ballIcon = icon;
         lastShape = Integer.MIN_VALUE;
@@ -293,12 +294,23 @@ final class GlassBarCollapse {
         if (ctx == null) {
             return;
         }
-        int d = Math.round(barH * BALL_HEIGHT_RATIO);
-        d = GlassMetrics.clamp(d, GlassMetrics.dp(ctx, 38), GlassMetrics.dp(ctx, 60));
+        int d = Math.max(1, Math.round(barH * BALL_HEIGHT_RATIO));
         int rightPx = GlassMetrics.dp(ctx, GlassPrefs.ballMarginRight(ctx));
         int bottomPx = GlassMetrics.dp(ctx, GlassPrefs.ballMarginBottom(ctx));
-        targetX = parentW - rightPx - d / 2f;
-        targetY = parentH - bottomPx - d / 2f;
+        int defaultRightPx = GlassMetrics.dp(ctx, GlassPrefs.DEFAULT_BALL_MARGIN_RIGHT);
+        int defaultBottomPx = GlassMetrics.dp(ctx, GlassPrefs.DEFAULT_BALL_MARGIN_BOTTOM);
+        // 小球默认与底栏右缘、垂直中线对齐；边距滑块作为相对底栏对齐位置的偏移。
+        int[] barLoc = new int[2];
+        int[] parentLoc = new int[2];
+        bar.getLocationOnScreen(barLoc);
+        parent.getLocationOnScreen(parentLoc);
+        int barLeft = barLoc[0] - parentLoc[0];
+        int barTop = barLoc[1] - parentLoc[1];
+        int barW = bar.getWidth();
+        float alignedRight = barLeft + barW + (defaultRightPx - rightPx);
+        float alignedCenterY = barTop + barH / 2f - (bottomPx - defaultBottomPx);
+        targetX = alignedRight - d / 2f;
+        targetY = alignedCenterY;
         diameter = d;
     }
 

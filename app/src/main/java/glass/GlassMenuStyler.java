@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -264,7 +265,16 @@ public final class GlassMenuStyler {
         lp.x = 0;
         lp.y = 0;
         lp.windowAnimations = 0;
+        if (GlassPrefs.liquidGlassEnabled(ctx)) {
+            // Via 会给菜单弹窗设置窗口级背景模糊（setBackgroundBlurRadius）。
+            // 开启液态玻璃时由卡片自身做折射，不再需要系统把整屏背景模糊；
+            // 关闭液态玻璃时保留 Via 的窗口模糊作为普通模糊。
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        }
         window.setAttributes(lp);
+        if (GlassPrefs.liquidGlassEnabled(ctx)) {
+            disableWindowBlur(window, decor);
+        }
         LogUtils.log(
                 TAG
                         + " 菜单已卡片化: w="
@@ -273,6 +283,49 @@ public final class GlassMenuStyler {
                         + bar.getTop()
                         + " anchorTop="
                         + anchorTop);
+    }
+
+    private static void disableWindowBlur(final Window window, View decor) {
+        try {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+            if (Build.VERSION.SDK_INT < 31) {
+                return;
+            }
+            final Runnable clear =
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                window.clearFlags(
+                                        WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+                                window.setBackgroundBlurRadius(0);
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    };
+            clear.run();
+            decor.post(clear);
+            decor.postDelayed(clear, 120);
+            decor.postDelayed(clear, 320);
+            decor.addOnAttachStateChangeListener(
+                    new View.OnAttachStateChangeListener() {
+                        @Override
+                        public void onViewAttachedToWindow(View v) {
+                            // Via 在 decor attach 时通过跨窗口模糊监听回写 200/50px，
+                            // 需要等它的回调执行完后再清零。
+                            v.removeCallbacks(clear);
+                            v.post(clear);
+                            v.postDelayed(clear, 120);
+                            v.postDelayed(clear, 320);
+                        }
+
+                        @Override
+                        public void onViewDetachedFromWindow(View v) {
+                            v.removeCallbacks(clear);
+                        }
+                    });
+        } catch (Throwable ignored) {
+        }
     }
 
     private static boolean hasRecycler(ViewGroup group, int depth) {

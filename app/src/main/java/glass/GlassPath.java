@@ -25,9 +25,23 @@ public final class GlassPath {
             float bottom,
             float radius,
             float curvature) {
-        float r = Math.max(0f, Math.min(radius, Math.min(right - left, bottom - top) * 0.5f));
+        float width = right - left;
+        float height = bottom - top;
+        float minSide = Math.min(width, height);
+        float r = Math.max(0f, Math.min(radius, minSide * 0.5f));
         if (r <= 0f) {
             path.addRect(left, top, right, bottom, Path.Direction.CW);
+            return;
+        }
+        // 圆角达到半宽且区域为正方形时（悬浮小球），squircle 曲线会在对角方向
+        // 鼓出尖角并产生星形轮廓/阴影，直接使用标准圆。
+        if (Math.abs(width - height) <= 1f && r >= minSide * 0.5f - 0.01f) {
+            path.reset();
+            path.addCircle(
+                    (left + right) * 0.5f,
+                    (top + bottom) * 0.5f,
+                    minSide * 0.5f,
+                    Path.Direction.CW);
             return;
         }
         float k1 = 4f * curvature - 3f;

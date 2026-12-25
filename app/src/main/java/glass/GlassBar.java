@@ -198,6 +198,10 @@ public final class GlassBar extends FrameLayout {
         surface.setBounds(0, 0, getWidth(), getHeight());
         blurPath.set(surface.getPath());
         int paintAlpha = Math.round(255f * blurDensity / 100f * alpha);
+        if (actualLocation || isRoundShape()) {
+            // 悬浮小球不绘制底部阴影，避免圆形路径在硬件阴影下出现星形伪影。
+            return;
+        }
         if (paintAlpha != shadowPaintAlpha) {
             shadowPaintAlpha = paintAlpha;
             int color = paintAlpha << 24;
@@ -208,6 +212,13 @@ public final class GlassBar extends FrameLayout {
         canvas.clipOutPath(blurPath);
         canvas.drawPath(blurPath, blurPaint);
         canvas.restoreToCount(save);
+    }
+
+    private boolean isRoundShape() {
+        int w = getWidth();
+        int h = getHeight();
+        int min = Math.min(w, h);
+        return min > 0 && radiusPx >= min * 0.5f - 0.5f;
     }
 
     @Override
