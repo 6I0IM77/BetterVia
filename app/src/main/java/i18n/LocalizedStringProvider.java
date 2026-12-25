@@ -2721,17 +2721,6 @@ public class LocalizedStringProvider {
                 "Add a share button in the download dialog box to facilitate sharing to other"
                     + " applications");
 
-        addLocalizedString("download_show_app_icon_switch", "zh-CN", "下载显示应用图标");
-        addLocalizedString("download_show_app_icon_switch", "zh-TW", "下載顯示應用圖標");
-        addLocalizedString("download_show_app_icon_switch", "en", "Show App Icon in Downloads");
-
-        addLocalizedString("download_show_app_icon_hint", "zh-CN", "在下载列表中解析并显示 APK 文件的应用图标");
-        addLocalizedString("download_show_app_icon_hint", "zh-TW", "在下載列表中解析並顯示 APK 文件的應用圖標");
-        addLocalizedString(
-                "download_show_app_icon_hint",
-                "en",
-                "Parse and show the app icon of APK files in the download list");
-
         addLocalizedString("download_dialog_share_enabled", "zh-CN", "下载分享功能已启用");
         addLocalizedString("download_dialog_share_enabled", "zh-TW", "下載分享功能已啟用");
         addLocalizedString("download_dialog_share_enabled", "en", "Download share feature enabled");

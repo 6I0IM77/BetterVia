@@ -10,7 +10,6 @@ import android.widget.FrameLayout;
 
 import features.block.WhitelistHelper;
 import features.enhance.AutoRefreshHelper;
-import features.enhance.DownloadApkIconHelper;
 import features.eye.EyeProtectionManager;
 import features.favicon.FaviconHelper;
 import features.playback.VideoPlayerHook;
@@ -196,22 +195,6 @@ public final class SettingsPages {
                                                         ctx,
                                                         Hook.KEY_DOWNLOAD_DIALOG_SHARE,
                                                         false));
-                                    }
-                                });
-                        list.addSwitchItem(
-                                "download_show_app_icon_switch",
-                                "download_show_app_icon_hint",
-                                PrefsUtils.getPrefBoolean(
-                                        ctx, Hook.KEY_DOWNLOAD_SHOW_APP_ICON, false),
-                                new CompoundButton.OnCheckedChangeListener() {
-                                    @Override
-                                    public void onCheckedChanged(
-                                            CompoundButton buttonView, boolean isChecked) {
-                                        PrefsUtils.putPrefBoolean(
-                                                ctx,
-                                                Hook.KEY_DOWNLOAD_SHOW_APP_ICON,
-                                                isChecked);
-                                        host.setDownloadShowAppIcon(ctx, isChecked);
                                     }
                                 });
                         list.addSwitchItem(
