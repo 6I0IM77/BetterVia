@@ -28,6 +28,20 @@ public final class GlassPrefs {
 
     public static final String KEY_SAMPLING = "glass_sampling";
 
+    public static final String KEY_LIQUID = "glass_liquid";
+
+    public static final String KEY_LIQUID_REFRACT = "glass_liquid_refract";
+
+    public static final String KEY_LIQUID_SPEC = "glass_liquid_spec";
+
+    public static final String KEY_LIQUID_REFRESH = "glass_liquid_refresh";
+
+    public static final String KEY_BOTTOM_BAR_BALL = "glass_bottom_bar_ball";
+    public static final String KEY_BALL_MARGIN_RIGHT = "glass_bottom_bar_ball_margin_right";
+    public static final String KEY_BALL_MARGIN_BOTTOM = "glass_bottom_bar_ball_margin_bottom";
+    public static final int DEFAULT_BALL_MARGIN_RIGHT = 18;
+    public static final int DEFAULT_BALL_MARGIN_BOTTOM = 33;
+
     public static final String KEY_SHADOW_TOP_SIZE = "glass_shadow_top_size";
 
     public static final String KEY_SHADOW_BOTTOM_SIZE = "glass_shadow_bottom_size";
@@ -114,6 +128,80 @@ public final class GlassPrefs {
 
     public static boolean samplingEnabled(Context ctx) {
         return false;
+    }
+
+    public static boolean bottomBarBallEnabled(Context ctx) {
+        return PrefsUtils.getPrefBoolean(ctx, KEY_BOTTOM_BAR_BALL, false);
+    }
+
+    public static void setBottomBarBallEnabled(Context ctx, boolean enabled) {
+        PrefsUtils.putPrefBoolean(ctx, KEY_BOTTOM_BAR_BALL, enabled);
+        sRevision++;
+    }
+
+    public static int ballMarginRight(Context ctx) {
+        return GlassMetrics.clamp(
+                PrefsUtils.getPrefInt(ctx, KEY_BALL_MARGIN_RIGHT, DEFAULT_BALL_MARGIN_RIGHT),
+                0,
+                120);
+    }
+
+    public static int ballMarginBottom(Context ctx) {
+        return GlassMetrics.clamp(
+                PrefsUtils.getPrefInt(ctx, KEY_BALL_MARGIN_BOTTOM, DEFAULT_BALL_MARGIN_BOTTOM),
+                0,
+                120);
+    }
+
+    public static void setBallMarginRight(Context ctx, int value) {
+        PrefsUtils.putPrefInt(ctx, KEY_BALL_MARGIN_RIGHT, GlassMetrics.clamp(value, 0, 120));
+    }
+
+    public static void setBallMarginBottom(Context ctx, int value) {
+        PrefsUtils.putPrefInt(ctx, KEY_BALL_MARGIN_BOTTOM, GlassMetrics.clamp(value, 0, 120));
+    }
+
+    public static void resetBallMargins(Context ctx) {
+        setBallMarginRight(ctx, DEFAULT_BALL_MARGIN_RIGHT);
+        setBallMarginBottom(ctx, DEFAULT_BALL_MARGIN_BOTTOM);
+    }
+
+    public static boolean liquidGlassEnabled(Context ctx) {
+        return PrefsUtils.getPrefBoolean(ctx, KEY_LIQUID, false);
+    }
+
+    public static void setLiquidGlassEnabled(Context ctx, boolean enabled) {
+        PrefsUtils.putPrefBoolean(ctx, KEY_LIQUID, enabled);
+        sRevision++;
+    }
+
+    public static int liquidRefract(Context ctx) {
+        return GlassMetrics.clamp(PrefsUtils.getPrefInt(ctx, KEY_LIQUID_REFRACT, 65), 0, 100);
+    }
+
+    public static int liquidSpec(Context ctx) {
+        return GlassMetrics.clamp(PrefsUtils.getPrefInt(ctx, KEY_LIQUID_SPEC, 75), 0, 100);
+    }
+
+    /** 0=60Hz, 1=120Hz, 2=144Hz, 3=跟随屏幕；返回 0 表示不限制（跟随屏幕）。 */
+    public static int liquidRefreshHz(Context ctx) {
+        int idx = PrefsUtils.getPrefInt(ctx, KEY_LIQUID_REFRESH, 3);
+        if (idx == 0) {
+            return 60;
+        }
+        if (idx == 1) {
+            return 120;
+        }
+        if (idx == 2) {
+            return 144;
+        }
+        return 0;
+    }
+
+    /** 背景重绘最小间隔（毫秒），0 表示跟随屏幕（按帧刷新）。 */
+    public static int liquidFrameIntervalMs(Context ctx) {
+        int hz = liquidRefreshHz(ctx);
+        return hz <= 0 ? 0 : Math.max(1, Math.round(1000f / hz));
     }
 
     public static void setSamplingEnabled(Context ctx, boolean enabled) {
@@ -216,6 +304,14 @@ public final class GlassPrefs {
     }
 
     public static void resetAppearance(Context ctx) {
+        PrefsUtils.putPrefBoolean(ctx, KEY_LIQUID, false);
+        PrefsUtils.putPrefBoolean(ctx, KEY_BOTTOM_BAR_BALL, false);
+        PrefsUtils.putPrefInt(ctx, KEY_BALL_MARGIN_RIGHT, DEFAULT_BALL_MARGIN_RIGHT);
+        PrefsUtils.putPrefInt(ctx, KEY_BALL_MARGIN_BOTTOM, DEFAULT_BALL_MARGIN_BOTTOM);
+        PrefsUtils.putPrefInt(ctx, KEY_LIQUID_REFRACT, 65);
+        PrefsUtils.putPrefInt(ctx, KEY_LIQUID_SPEC, 75);
+        PrefsUtils.putPrefInt(ctx, KEY_LIQUID_REFRESH, 3);
+        PrefsUtils.putPrefInt(ctx, KEY_BLUR, 20);
         PrefsUtils.putPrefInt(ctx, KEY_OPACITY, 100);
         PrefsUtils.putPrefInt(ctx, KEY_RADIUS, 40);
         PrefsUtils.putPrefInt(ctx, KEY_CURVE, 0);

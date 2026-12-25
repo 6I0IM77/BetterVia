@@ -296,17 +296,23 @@ public final class GlassPanelStyler {
         card.addView(
                 panel,
                 new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, childHeight));
-        final ViewGroup tintRoot = panelGroup;
-        final int tintInk = GlassPalette.ink(ctx);
-        final int tintHint = GlassPalette.hint(ctx);
-        GlassPalette.tint(tintRoot, tintInk, tintHint);
-        tintRoot.post(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        GlassPalette.tint(tintRoot, tintInk, tintHint);
-                    }
-                });
+        if (unify) {
+            int tintInk = GlassPalette.ink(ctx);
+            int tintHint = GlassPalette.hint(ctx);
+            GlassPalette.tint(panelGroup, tintInk, tintHint);
+            final ViewGroup themeRoot = panelGroup;
+            final int themeInk = tintInk;
+            final int themeHint = tintHint;
+            themeRoot.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            GlassPalette.tint(themeRoot, themeInk, themeHint);
+                        }
+                    });
+        } else {
+            GlassContrast.bind(card, panelGroup, false, true, false);
+        }
 
         GlassCardHost host =
                 new GlassCardHost(

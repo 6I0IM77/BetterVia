@@ -26,6 +26,7 @@ import features.block.ComponentBlockHelper;
 import features.block.WhitelistHelper;
 import features.enhance.*;
 import features.eye.EyeProtectionDialogs;
+import features.favicon.FaviconHelper;
 import features.eye.EyeProtectionManager;
 import features.playback.BossGestureHelper;
 import features.playback.LongPressMenuHelper;
@@ -101,6 +102,7 @@ public class Hook implements IXposedHookLoadPackage {
     public static final String KEY_BLOCK_STARTUP_MESSAGE = "block_startup_message";
     public static final String KEY_BLOCK_GOOGLE_SERVICES = "block_google_services";
     public static final String KEY_DOWNLOAD_DIALOG_SHARE = "download_dialog_share";
+    public static final String KEY_DOWNLOAD_SHOW_APP_ICON = "download_show_app_icon";
     public static final String KEY_SHOW_URL_SCHEME = "show_url_scheme";
     public static final String KEY_LONG_PRESS_SPEED = "long_press_speed";
     public static final String KEY_FREE_ZOOM = "free_zoom";
@@ -740,6 +742,22 @@ public class Hook implements IXposedHookLoadPackage {
             final Context ctx, final ClassLoader cl, boolean setupComplete) {
         if (setupComplete) {
             EyeProtectionManager.init(ctx);
+            safeRun(
+                    "下载显示应用图标",
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            DownloadApkIconHelper.init(ctx, cl);
+                        }
+                    });
+            safeRun(
+                    "网站图标缓存",
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            FaviconHelper.init(ctx, cl);
+                        }
+                    });
             WhitelistHelper.init(ctx, cl);
             safeRun(
                     "组件屏蔽",
@@ -2386,6 +2404,10 @@ public class Hook implements IXposedHookLoadPackage {
                                     }
                             }
                         }
+                        try {
+                            FaviconHelper.onHomepageHtml(ctx);
+                        } catch (Throwable ignored) {
+                        }
                     }
                 });
     }
@@ -2730,6 +2752,10 @@ public class Hook implements IXposedHookLoadPackage {
 
     public void setDownloadDialogShareHook(Context ctx, ClassLoader cl, boolean on) {
         downloadShareHelper.set(ctx, cl, on);
+    }
+
+    public void setDownloadShowAppIcon(Context ctx, boolean on) {
+        DownloadApkIconHelper.setEnabled(ctx, on);
     }
 
     public void showMonetBasePopup(

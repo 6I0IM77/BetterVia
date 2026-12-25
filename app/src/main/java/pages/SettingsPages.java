@@ -10,11 +10,16 @@ import android.widget.FrameLayout;
 
 import features.block.WhitelistHelper;
 import features.enhance.AutoRefreshHelper;
+import features.enhance.DownloadApkIconHelper;
 import features.eye.EyeProtectionManager;
+import features.favicon.FaviconHelper;
 import features.playback.VideoPlayerHook;
 import features.privacy.PrivacyLockManager;
 import features.url.UrlCorrectionHelper;
 import features.url.UrlSchemeHelper;
+
+import glass.GlassPrefs;
+import glass.GlassUI;
 
 import i18n.LocalizedStringProvider;
 
@@ -25,6 +30,7 @@ import mapping.ViaVersionDetector;
 import pages.cookie.CookieManagerPage;
 
 import ui.SettingsList;
+import ui.ViaSliderRow;
 import ui.SettingsUI;
 
 import utils.*;
@@ -193,6 +199,22 @@ public final class SettingsPages {
                                     }
                                 });
                         list.addSwitchItem(
+                                "download_show_app_icon_switch",
+                                "download_show_app_icon_hint",
+                                PrefsUtils.getPrefBoolean(
+                                        ctx, Hook.KEY_DOWNLOAD_SHOW_APP_ICON, false),
+                                new CompoundButton.OnCheckedChangeListener() {
+                                    @Override
+                                    public void onCheckedChanged(
+                                            CompoundButton buttonView, boolean isChecked) {
+                                        PrefsUtils.putPrefBoolean(
+                                                ctx,
+                                                Hook.KEY_DOWNLOAD_SHOW_APP_ICON,
+                                                isChecked);
+                                        host.setDownloadShowAppIcon(ctx, isChecked);
+                                    }
+                                });
+                        list.addSwitchItem(
                                 "show_url_scheme_switch",
                                 "show_url_scheme_hint",
                                 PrefsUtils.getPrefBoolean(ctx, Hook.KEY_SHOW_URL_SCHEME, false),
@@ -293,6 +315,102 @@ public final class SettingsPages {
                                             buttonView.setEnabled(false);
                                             host.commitSearchBoxRestore(ctx, isChecked);
                                         }
+                                    }
+                                });
+
+                        list.addSwitchItem(
+                                "glass_bottom_bar_ball",
+                                "glass_bottom_bar_ball_hint",
+                                GlassPrefs.bottomBarBallEnabled(ctx),
+                                new CompoundButton.OnCheckedChangeListener() {
+                                    @Override
+                                    public void onCheckedChanged(
+                                            CompoundButton buttonView, boolean isChecked) {
+                                        GlassPrefs.setBottomBarBallEnabled(ctx, isChecked);
+                                        GlassUI.refresh(ctx);
+                                    }
+                                });
+                        list.addItem(
+                                "glass_bottom_bar_ball_margin",
+                                "glass_bottom_bar_ball_margin_hint",
+                                new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        showBallMarginPage(ctx);
+                                    }
+                                });
+
+                        content.addView(
+                                list,
+                                new FrameLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        ViewGroup.LayoutParams.MATCH_PARENT));
+                    }
+                });
+    }
+
+    public void showBallMarginPage(final Context ctx) {
+        final Activity act = ActivityUtils.getActivityFrom(ctx);
+        if (act == null) return;
+        SettingsUI.showPage(
+                act,
+                "glass_bottom_bar_ball_margin",
+                new SettingsUI.PageContentBuilder() {
+                    @Override
+                    public void build(ViewGroup content, final Activity act) {
+                        SettingsList list = new SettingsList(act);
+                        final int rightIndex =
+                                list.addSliderItem(
+                                        "glass_bottom_bar_ball_margin_right",
+                                        "glass_bottom_bar_ball_margin_right_hint",
+                                        0,
+                                        120,
+                                        1,
+                                        GlassPrefs.ballMarginRight(ctx),
+                                        " dp",
+                                        new ViaSliderRow.OnSliderChangeListener() {
+                                            @Override
+                                            public void onSliderChanged(int v) {}
+
+                                            @Override
+                                            public void onSliderCommitted(int v) {
+                                                GlassPrefs.setBallMarginRight(ctx, v);
+                                                GlassUI.refresh(ctx);
+                                            }
+                                        });
+                        final int bottomIndex =
+                                list.addSliderItem(
+                                        "glass_bottom_bar_ball_margin_bottom",
+                                        "glass_bottom_bar_ball_margin_bottom_hint",
+                                        0,
+                                        120,
+                                        1,
+                                        GlassPrefs.ballMarginBottom(ctx),
+                                        " dp",
+                                        new ViaSliderRow.OnSliderChangeListener() {
+                                            @Override
+                                            public void onSliderChanged(int v) {}
+
+                                            @Override
+                                            public void onSliderCommitted(int v) {
+                                                GlassPrefs.setBallMarginBottom(ctx, v);
+                                                GlassUI.refresh(ctx);
+                                            }
+                                        });
+                        list.addItem(
+                                "glass_bottom_bar_ball_margin_reset",
+                                "glass_bottom_bar_ball_margin_reset_hint",
+                                new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        GlassPrefs.resetBallMargins(ctx);
+                                        list.updateSlider(
+                                                rightIndex,
+                                                GlassPrefs.DEFAULT_BALL_MARGIN_RIGHT);
+                                        list.updateSlider(
+                                                bottomIndex,
+                                                GlassPrefs.DEFAULT_BALL_MARGIN_BOTTOM);
+                                        GlassUI.refresh(ctx);
                                     }
                                 });
 
@@ -860,6 +978,17 @@ public final class SettingsPages {
                                     @Override
                                     public void run() {
                                         new AppearancePages(host).showHomepageBeautyDialog(ctx);
+                                    }
+                                });
+                        list.addSwitchItem(
+                                "favicon_switch",
+                                "favicon_hint",
+                                PrefsUtils.getPrefBoolean(ctx, FaviconHelper.KEY_ENABLE, false),
+                                new CompoundButton.OnCheckedChangeListener() {
+                                    @Override
+                                    public void onCheckedChanged(
+                                            CompoundButton buttonView, boolean isChecked) {
+                                        FaviconHelper.onToggleFromUi(ctx, isChecked);
                                     }
                                 });
                         content.addView(

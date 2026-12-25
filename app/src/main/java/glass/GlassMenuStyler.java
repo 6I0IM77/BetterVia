@@ -225,17 +225,7 @@ public final class GlassMenuStyler {
         card.addView(
                 menu,
                 new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, childHeight));
-        final View tintRoot = menu;
-        final int tintInk = GlassPalette.ink(ctx);
-        final int tintHint = GlassPalette.hint(ctx);
-        GlassPalette.tint(tintRoot, tintInk, tintHint);
-        tintRoot.post(
-                new Runnable() {
-                    @Override
-                    public void run() {
-                        GlassPalette.tint(tintRoot, tintInk, tintHint);
-                    }
-                });
+        GlassContrast.bind(card, menu, true, true, false);
 
         GlassCardHost host =
                 new GlassCardHost(

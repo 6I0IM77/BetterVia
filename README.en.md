@@ -1,280 +1,67 @@
-<div align="center">
-<!-- Title: -->
-
-  <h1>BetterVia</h1>
-  <h3>Make Via better</h3>
-
-  <a href="https://github.com/JiGuroLGC/BetterVia/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/JiGuroLGC/BetterVia?label=stars"></a>
-  <a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://img.shields.io/github/downloads/Xposed-Modules-Repo/com.jiguro.bettervia/total?color=0000CD" height="20" alt="download-num">
-  </a>
-  <a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://img.shields.io/github/repo-size/JiGuroLGC/BetterVia?color=ff1414" height="20" alt="repo-size">
-  </a>
-  <a href="https://t.me/+GOYO4wK2NiNkNmE1"><img alt="Telegram Group" src="https://img.shields.io/badge/Telegram-Group-blue.svg?logo=telegram">
-  </a>
-  <a href="https://github.com/JiGuroLGC/BetterVia/releases">
-    <img src="https://img.shields.io/badge/Download-Lastest_now-white?branch=master&color=FF90E8" height="20" alt="Download">
-  </a>
-  <a href="https://bettervia.196104.xyz/">
-    <img alt="Page_Online" src="https://img.shields.io/badge/Website-Online-white?branch=master&color=25A162">
-  </a>
-     <a href="https://github.com/JiGuroLGC/BetterVia">
-        <img src="https://img.shields.io/badge/Github-BetterVia-yellow.svg" alt="socialify"/>
-    </a>
-
-<p>
-   <b>Support Framework | <a href="https://github.com/LSPosed/LSPosed">LSPosed</a> | <a href="https://github.com/LSPosed/LSPatch">LSPatch</a>
-</b>
-</p>
-</div>
-
-## Language
-
-* [English description](https://github.com/JiGuroLGC/BetterVia/blob/main/README.en.md)
-
-* [中文说明](https://github.com/JiGuroLGC/BetterVia/blob/main/README.md)
-
-## Introduce
-
-<p align="center">
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="http://socialify.git.ci/JiGuroLGC/BetterVia/image?custom_language=Java&description=1&font=Inter&language=1&name=1&owner=1&pattern=Circuit+Board&theme=Auto" width="660" height="300">
-</a>
-</p>
-
-**BetterVia** is a module designed to optimise browser Via settings, aiming to make software usage more streamlined and convenient.
-
-<p align="center">
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/main.png" width="315" height="660">
-</a>
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/info.png" width="315" height="660">
-</a>
-</p>
-
-## Notes
-
-> Click the ⭐ Star icon in the top-right corner on GitHub to support our continued development in our spare time
+# BetterVia (Modified Fork)
 
-- All development is intended for learning and enhancing user experience; do not use for illegal purposes
-- Do not use for commercial purposes or mass distribution; violators will be severely punished
-- Due to personal circumstances, updates may be **discontinued** or the project **removed** at any time
-- This module is completely free; if you paid to obtain the software, you have been scammed
-
-## About Via
-
-**Via** Browser is a lightweight Android application developed by Shanghai Zhiwei Network Technology Co., Ltd., renowned for its speed, simplicity, and security.  
+This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia), based on upstream 2.5.0. Original author: JiGuro.
 
-### Simple and Pure
-Geek-friendly minimalist design, free from push notifications and distractions  
-### Lightning-Fast Search
-Millisecond launch times, rapid webpage loading
-### Effortless Browsing
-Compact footprint, low memory usage, no lag
-### Security & Privacy
-Sandboxed architecture, minimal permissions, robust privacy protection
-### Customisation & Extensibility
-Resource detection, practical plugins, tailored to individual needs  
+- Version: **2.5.0** (versionCode `20261225`)
+- Requirements: LSPosed / LSPatch, module scope: Via browser
 
-However, **Via** still has some shortcomings, such as incomplete features and occasionally inconvenient user operations. Following Android 4.4.1, **Via** introduced a built-in whitelist. Websites listed here will have restrictions on resource sniffing, ad blocking, and browser script usage. These issues are precisely why this module exists.
+## Changes Compared With Upstream
 
-#### Resource Sniffer Whitelist
-`v.qq.com youku.com iqiyi.com mgtv.com bilibili.com ximalaya.com film.qq.com`
-#### Ad Blocking Whitelist
-`youku.com iqiyi.com mgtv.com qq.com`
-#### Browser Script Whitelist
-`v.qq.com film.qq.com`
+1. **Liquid Glass Backdrop**
+   - Added a "Liquid glass backdrop" switch for toolbar, menu cards, and panels.
+   - Adjustable backdrop blur, refraction strength, and highlight strength, rendered in real time from the page/wallpaper behind the glass.
+   - Via's native search bar is left unchanged.
 
-## Detailed Adaptation
+2. **Backdrop Refresh Rate**
+   - Added four options: `60 Hz`, `120 Hz`, `144 Hz`, and `Follow screen`.
+   - The frequency is shown in each option, with "Follow screen" as the rightmost/default option.
 
-<img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/icon.png" width = "100" height = "100" alt="LOGO"/>
+3. **Adaptive Text & Icon Contrast**
+   - Text and icons on glass surfaces automatically switch to white on dark backgrounds and dark ink on light backgrounds.
+   - Fixed delayed icon tinting when the toolbar is swiped quickly.
 
-**Via** (**mark.via** / **mark.via.gp** / **any other package name**)  
-*Supports V6.6.0 and later versions*  
+4. **Website Icons for Homepage and Bookmarks**
+   - Added a "Use website icons" switch under Appearance.
+   - Loads real favicons for homepage shortcuts and bookmarks with caching and list refresh.
+   - Homepage icons are rendered with a rounded-rectangle mask (16% padding, 27% corner radius).
 
-> This project supports both the China-based and Google-based versions of Via  
+5. **APK Icons in Downloads**
+   - Added a "Show App Icon in Downloads" switch under Basic.
+   - Parses downloaded APK files and displays their app icons, with caching and fallback.
 
-> Built-in support for Simplified Chinese, Traditional Chinese, and English
+6. **Collapse Toolbar to a Ball**
+   - Added a "Collapse toolbar to a ball on menu long-press" switch under Basic.
+   - Long-pressing the rightmost menu icon animates the toolbar into a liquid-glass ball; tapping opens the standard Via menu; long-pressing the ball expands the toolbar.
+   - The ball keeps its original icon and size while rendering the live liquid-glass backdrop.
 
-### Features
+7. **Custom Ball Margins**
+   - Added a "Ball margins" submenu under Basic with right and bottom margin sliders (0–120 dp).
+   - Includes "Restore default margins" (right 18 dp, bottom 33 dp).
 
-- Remove whitelist restrictions
-- One-click theme switching
-- Script library
-- Monet's color selection
-- Ad rule downloads
-- Cookie management
-- Privacy lock
-- Super incognito mode
-- Screenshot protection
-- Eye protection mode
-- Block components
-- Start execution
-- Video zoom speed ratio
+8. **App Icon & Versioning**
+   - Redesigned launcher icon (blue/orange folded-ribbon design).
+   - Version name stays at 2.5.0; versionCode is 20261225.
 
-To be continued...
+9. **Other Source Changes**
+   - Completed `SecurePasswordStorage` implementation (upstream contains a placeholder comment).
+   - Added search index entries for new settings.
 
-<p align="center">
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/viaset.png" width="315" height="660">
-</a>
-</p>
-<div align="center">BetterVia Settings interface</div>
+## Installation
 
-## Getting Started  
+1. Download the APK from Releases and install it.
+2. Enable the module in LSPosed / LSPatch and scope it to Via.
+3. Restart Via and open Via Settings → Module.
 
-### 1. Download  
-In the [Release Channels](#release), select the appropriate channel to download the latest version compatible with your system environment, or visit the **LSPosed** official page for download.  
-If you are a user in a restricted region unable to access due to network conditions, please refer to [Other Issues](#question) for solutions.
+## Build From Source
 
-### 2. Installation  
+```bash
+./gradlew assembleDebug
+```
 
-#### Rooted Device  
-Flash <a href="https://github.com/LSPosed/LSPosed">LSPosed</a> or another framework onto your device to ensure its functionality.  
-Install the package on your device. Read and agree to the [Software Usage Statement](#statement) beforehand. Then, enable the module in the module manager and select the module scope.
+Requires Android SDK and JDK 11. Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-#### Non-Rooted Device
-Download <a href="https://github.com/LSPosed/LSPatch">LSPatch</a> or another root-free framework. After granting appropriate permissions, patch Via. You may choose between local patching or integrated patching. Install the patched package after completion.
+## Credits & License
 
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/lspatch.png" width="315" height="660">
-</a>
-
-Install modle package on your device. Read and agree to the [Software Usage Statement](#statement) beforehand. Then enable the module in the module manager and select the module scope (Local Patch).
-
-### 3. Run  
-Run Via. You can find the module's settings button in Via's settings interface:
-
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/viaset.png" width="315" height="660">
-</a>
-
-Configure your personalized settings and enjoy!
-
-<span id="release"></span>
-
-## Release Channels
-
-| LOGO | Channel | Versions |
-|:----:|:-------:|:-----------:|
-| <img src="https://avatars.githubusercontent.com/in/15368?s=64&v=4" width="30" height="30" alt="LOGO"/> | [GitHub Releases](https://github.com/JiGuroLGC/BetterVia/releases) | Official Version |
-| <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/gitee.png" width="30" height="30" alt="LOGO"/> | [Gitee Releases](https://gitee.com/jiguro/BetterVia/releases) | Official Version |
-| <img src="https://avatars.githubusercontent.com/u/78217009?s=200&v=4?raw=true" width="30" height="30" alt="LOGO"/> | [Xposed-Modules-Repo](https://modules.lsposed.org/module/com.jiguro.bettervia) | Official Version |
-| <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/lanzou.jpg" width="30" height="30" alt="LOGO"/> | [蓝奏云网盘 **(Password：8888)**](https://jiguro.lanzouw.com/izue24fy5guf) | Official Version (Standby) |
-
-This module is only available for download from the addresses listed above. We are not responsible for any versions obtained through unauthorized channels or for any consequences that may arise from such actions.
-
-<span id="question"></span>
-
-## Other Issues
-
-### Question One
-<font color="red">Why is **BetterVia** not functioning correctly on my device?</font>
-
-**BetterVia** was developed by **AIDE Pro** and **Android IDE**, and has been successfully tested on *Android 10 to 16* systems. It should theoretically be compatible with most users, but please ensure your Android version is neither too low nor too high. If, after confirming these conditions, **BetterVia** still fails to function correctly on your device, it may not yet be compatible with your device model or CPU architecture. Please submit your feedback to us and monitor the **LSPosed** update page or follow the channel updates in the [release channels](#release) for the next version update.  
-
-### Question Two
-<font color="red">Why does **BetterVia** offer relatively limited functionality?</font>
-
-As **BetterVia** is in its early development phase, our team can only dedicate weekend hours to coding due to work commitments. We will progressively enrich module features during future development cycles.
-
-### Question Three
-<font color="red">Why does a "Security Verification Anomaly" pop-up appear after updating or modifying **BetterVia**? And why does "Module Invalid" appear when opening domain-specific software?</font>
-
-You have triggered **BetterVia**'s integrity verification. To prevent unauthorised modification, we have implemented low-intensity integrity checks, including signature verification and other validations. Should you encounter this verification, you should be aware that you have likely downloaded counterfeit software. If triggered during an update due to unforeseen issues, simply clear all software storage and attempt to reopen the application.
-In newer versions, we have introduced a "Security Repair" mode. Grant the module Root or file read permissions, then locate the "Security Repair" option in the main menu and click to remove restrictions.
-
-<p align="center">
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/menu.png" width="315" height="660">
-</a>
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/fix.png" width="315" height="660">
-</a>
-</p>
-
-### Question Four
-<font color="red">Why might module functionality fail or cause the Scope software to crash when using certain root-free frameworks?</font>
-
-The module theoretically supports root-free frameworks. However, on some device models, the modification patches applied by root-free frameworks may conflict with the runtime environment of **BetterVia** or the Scope software, leading to crashes or malfunction. Should this occur, you may consider switching to an alternative patching method or framework.  
-
-### Question Five
-<font color="red">What should I do if I encounter access issues as a user in a restricted region?</font>
-
-No worries. We have prepared alternative download links for you. We guarantee that the software and release versions downloaded via these backup links are identical. Additionally, our repositories are available on open-source platforms such as Gitee. You may proceed to the [release channels](#release) and download from other channels.
-
-## Design Principles
-
-### For details on removing whitelist restrictions, see [MT论坛 -- 【逆向思路】Via浏览器去除白名单限制](https://bbs.binmt.cc/thread-153036-1-1.html)
-
-### For details about the "Monet Moment", please refer to the specific page of the module.
-
-<span id="statement"></span>
-
-## User Agreement
-
-| Title | Link | Language |
-| :--- | :--- | :--- |
-| 《用户协议》 | [《用户协议》- BetterVia](https://usmp9rwt.html2web.com/) | simplified Chinese |
-| 《用戶協議》 | [《用戶協議》- BetterVia](https://7feg1bb3.html2web.com/) | traditional Chinese |
-| "User Agreement" | ["User Agreement" - BetterVia](https://87gaozmh.html2web.com/) | English |
-
-<br>
-
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/statement.png" width="315" height="660">
-</a>
-
-## Acknowledgments
-
-| Name | Link | Details |
-| :--- | :--- | :--- |
-| Github | [Github - Change is constant](https://github.com/) | Provides an open-source platform |
-| IntelliJ IDEA | [IntelliJ IDEA - JetBrains](https://www.jetbrains.com/idea/) | Development and packaging software |
-| AIDE + / AIDE Pro | [AIDE-Plus - GitHub](https://github.com/AndroidIDE-CN/AIDE-Plus) | Development and packaging software |
-| AOSP | [Android Open Source Project](https://source.android.google.cn) | Provides resources and references |
-| Xposed Framework API | [Xposed Framework API](https://api.xposed.info) | Provides Xposed API support |
-| jsDelivr | [jsDelivr - A free, fast, and reliable CDN](https://www.jsdelivr.com/) | Provides CDN acceleration services |
-| apksig | [apksig - mvnrepository](https://mvnrepository.com/artifact/com.android.tools.build/apksig) | Provides installation package signing support |
-| MT Manager | [MT Official Website](https://mt2.cn) | Manages projects, etc. |
-| NP Manager | [NP-Manager - Github](https://github.com/githubXiaowangzi/NP-Manager) | Provides obfuscation protection support |
-| DeepSeek | [DeepSeek - DeepSeek](https://www.deepseek.com) | Assists with programming and file organization |
-| Codebuddy | [Tencent Cloud Code Assistant - CodeBuddy](https://www.codebuddy.cn/home) | Assists with programming and file organization |
-| Hitokoto | [One Sentence - Hitokoto](https://hitokoto.cn) | Provides sentence API support |
-| HTML2WEB | [HTML2WEB - Paste code, share ideas](https://www.html2web.com) | Provides online file hosting |
-| Coolapk @半烟半雨溪桥畔 | [Half Dreaming, Half Awake - Gitee](https://gitee.com/daybreak166/) | Provides themes and other reference materials |
-| Coolapk @sgfox | [sgfox - Shisui Collection and Compilation](https://www.sgfox.cc/archives/via-shisui.html) | Provides "Shisui" content |
-
-> [!NOTE]
-> Due to the large number of entries, they are not listed individually here. For details, please refer to the respective module pages.
-
-## License
-
-**BetterVia** is proprietary software and is not licensed under an open-source license. Redistribution, sale, reverse engineering, or any commercial use and modification are prohibited without permission.
-
-This software incorporates the following third-party open-source components:
-
-- **apksig** - Android Open Source Project (AOSP)
-  - License: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
-  - License file: [LICENSES/LICENSE-AOSP](https://github.com/JiGuroLGC/BetterVia/blob/main/LICENSES/LICENSE-AOSP)
-
----
-
-*Copyright of the apksig library belongs to its original authors and is protected under the Apache 2.0 License.*
-
-## Support Us
-
-Email: jigurolui@gmail.com / JiGuroLiu@qq.com  
-We aspire to be an outstanding development team, continuously delivering exceptional work for everyone. If you have any suggestions for improvement, please feel free to share them directly. We will keep striving to do better. Let us persevere relentlessly and forge ahead on our journey toward our dreams! Thank you for your help and support!
-
-<a href="https://github.com/JiGuroLGC/BetterVia">
-    <img src="https://raw.githubusercontent.com/JiGuroLGC/BetterVia/main/img/reward.png" width="400" height="400">
-</a>
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=JiGuroLGC/BetterVia&type=timeline&legend=top-left)](https://www.star-history.com/#JiGuroLGC/BetterVia&type=timeline&legend=top-left)
-
-Copyright © 2026 JiGuro
+- Upstream: [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia)
+- Original author: JiGuro
+- Please follow the upstream usage statement and license (`LICENSES/`).

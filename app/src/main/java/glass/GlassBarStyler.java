@@ -41,6 +41,7 @@ public final class GlassBarStyler {
         final WeakReference<ProgressBar> progressBar;
         final GlassBar topBar;
         final GlassBar bottomBar;
+        GlassBarCollapse collapse;
         GlassBar rimBar;
         XC_MethodHook.Unhook progressUnhook;
         float loadRatio;
@@ -140,10 +141,16 @@ public final class GlassBarStyler {
         moveChildren(state, false);
         addBar(parent, topBar, true);
         addBar(parent, bottomBar, false);
+        GlassContrast.bind(topBar, topBar, false, true, true);
+        GlassContrast.bind(bottomBar, bottomBar, false, true, true);
+        GlassContrast.refreshTint(topBar);
+        GlassContrast.refreshTint(bottomBar);
         parent.setClipChildren(false);
         parent.setClipToPadding(false);
         state.rimBar = findRimTarget(state);
         installProgressHook(state);
+        state.collapse = new GlassBarCollapse(state);
+        state.collapse.attach();
 
         state.listener =
                 new ViewTreeObserver.OnPreDrawListener() {
@@ -184,6 +191,13 @@ public final class GlassBarStyler {
             return;
         }
         sSearchProgress = 0f;
+        if (state.collapse != null) {
+            try {
+                state.collapse.detach();
+            } catch (Throwable ignored) {
+            }
+            state.collapse = null;
+        }
         releaseProgressHook(state);
         if (state.bottomShadow != null) {
             View root = state.root.get();
@@ -241,6 +255,8 @@ public final class GlassBarStyler {
         }
         if (state.configRevision != GlassPrefs.revision()) {
             readConfig(ctx, state);
+            state.topBar.refreshLiquidGlass();
+            state.bottomBar.refreshLiquidGlass();
         }
         ViewGroup parent = state.parent.get();
         if (parent != null) {
@@ -259,26 +275,29 @@ public final class GlassBarStyler {
         if (childCount(topNative) > 0) {
             clear(state.topBar, state.topChildren, state.topParams);
             moveChildren(state, true);
+            GlassContrast.refreshTint(state.topBar);
             rebuilt = true;
         }
         if (childCount(bottomNative) > 0) {
             clear(state.bottomBar, state.bottomChildren, state.bottomParams);
             moveChildren(state, false);
+            GlassContrast.refreshTint(state.bottomBar);
             rebuilt = true;
         }
         int inner = GlassMetrics.dp(ctx, INNER_PADDING_DP);
         applyBar(ctx, state, true, topNative, state.topBar, inner);
         applyBar(ctx, state, false, bottomNative, state.bottomBar, inner);
+        GlassContrast.refreshTint(state.topBar);
+        GlassContrast.refreshTint(state.bottomBar);
         keepEngineBarAboveCard(state);
-        int ink = GlassPalette.ink(ctx);
-        if (state.appliedInk != ink) {
-            state.appliedInk = ink;
-            int hint = GlassPalette.hint(ctx);
-            GlassPalette.tint(state.topBar, ink, hint);
-            GlassPalette.tint(state.bottomBar, ink, hint);
-        }
         preserveNativeHeight(bottomNative, state.bottomBar);
         liftRecommendation(state, bottomNative, state.bottomBar);
+        if (state.collapse != null) {
+            try {
+                state.collapse.sync();
+            } catch (Throwable ignored) {
+            }
+        }
         if (rebuilt) {
             refreshRimTarget(state);
         }
@@ -556,6 +575,18 @@ public final class GlassBarStyler {
             lp.bottomMargin = bottomMargin;
             bar.setLayoutParams(lp);
         }
+        if (!top && state.collapse != null) {
+            try {
+                if (state.collapse.overrideBarAppearance(bar)) {
+                    if (bar.getVisibility() == View.VISIBLE) {
+                        bar.setShadowHosted(true);
+                        ensureShadowLayer(state, bar);
+                    }
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         float search = top ? 0f : sSearchProgress;
         if (!top && search <= 0f) {
             sBarHiddenBeforeSearch = isBarHidden(nativeBar, bar);
@@ -757,8 +788,7 @@ public final class GlassBarStyler {
                                     ViewGroup.LayoutParams.WRAP_CONTENT));
                 }
             }
-            Context barCtx = bar.getContext();
-            GlassPalette.tint(bar, GlassPalette.ink(barCtx), GlassPalette.hint(barCtx));
+
         } catch (Throwable t) {
             LogUtils.log("[BetterVia][Glass] 搬移失败: " + t);
         }

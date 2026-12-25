@@ -28,11 +28,15 @@ public final class SettingsSearchHelper {
         "whitelist_switch",
         "keep_screen_on_switch",
         "download_dialog_share_switch",
+        "download_show_app_icon_switch",
         "show_url_scheme_switch",
         "hide_status_bar_switch",
         "perfect_exit_switch",
         "auto_refresh_switch",
-        "restore_old_search_box_switch"
+        "restore_old_search_box_switch",
+        "glass_bottom_bar_ball",
+        "glass_bottom_bar_ball_margin",
+        "glass_bottom_bar_ball_margin_reset"
     };
     private static final String[] KEYS_APPEARANCE = {
         "modern_plan_title",
@@ -41,7 +45,8 @@ public final class SettingsSearchHelper {
         "monet_title",
         "component_block_title",
         "homepage_theme_title",
-        "homepage_bg_title"
+        "homepage_bg_title",
+        "favicon_switch"
     };
     private static final String[] KEYS_PRIVACY = {
         "block_google_switch",

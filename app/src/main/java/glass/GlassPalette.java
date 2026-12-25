@@ -4,10 +4,19 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.util.SparseArray;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.lang.ref.WeakReference;
+import java.util.WeakHashMap;
 
 import utils.ColorUtils;
 
@@ -16,9 +25,115 @@ public final class GlassPalette {
     private static final int TAG_TEXT = 0x7F0F0010;
     private static final int TAG_HINT = 0x7F0F0011;
     private static final int TAG_FILTER = 0x7F0F0012;
-    private static final int MAX_TINT_DEPTH = 8;
+    private static final int MAX_TINT_DEPTH = 12;
+    private static final SparseArray<PorterDuffColorFilter> sFilters =
+            new SparseArray<PorterDuffColorFilter>();
+    private static final WeakHashMap<RecyclerView, RecyclerTint> sRecyclerTints =
+            new WeakHashMap<RecyclerView, RecyclerTint>();
+
+    private static PorterDuffColorFilter filterFor(int color) {
+        PorterDuffColorFilter filter;
+        synchronized (sFilters) {
+            filter = sFilters.get(color);
+            if (filter == null) {
+                filter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
+                sFilters.put(color, filter);
+            }
+        }
+        return filter;
+    }
+
+    private static final class RecyclerTint
+            implements RecyclerView.OnChildAttachStateChangeListener {
+        final WeakReference<RecyclerView> owner;
+        int ink;
+        int hint;
+        boolean tintListImages;
+
+        RecyclerTint(RecyclerView view) {
+            owner = new WeakReference<RecyclerView>(view);
+        }
+
+        @Override
+        public void onChildViewAttachedToWindow(final View child) {
+            final int inkColor = ink;
+            final int hintColor = hint;
+            final boolean listImages = tintListImages;
+            tint(child, inkColor, hintColor, 0, true, listImages);
+            child.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            tint(child, inkColor, hintColor, 0, true, listImages);
+                        }
+                    });
+        }
+
+        @Override
+        public void onChildViewDetachedFromWindow(View child) {}
+    }
+
+    private static void ensureRecyclerTint(
+            View view, int inkColor, int hintColor, boolean tintListImages) {
+        if (!(view instanceof RecyclerView)) {
+            return;
+        }
+        RecyclerView recycler = (RecyclerView) view;
+        RecyclerTint tint = sRecyclerTints.get(recycler);
+        if (tint == null) {
+            tint = new RecyclerTint(recycler);
+            sRecyclerTints.put(recycler, tint);
+            recycler.addOnChildAttachStateChangeListener(tint);
+        }
+        tint.ink = inkColor;
+        tint.hint = hintColor;
+        tint.tintListImages = tintListImages;
+    }
 
     private GlassPalette() {}
+
+    private static void tintCompoundDrawables(TextView text, int inkColor) {
+        Drawable[] drawables = text.getCompoundDrawables();
+        Drawable[] relative = Build.VERSION.SDK_INT >= 17
+                ? text.getCompoundDrawablesRelative() : null;
+        applyDrawableFilter(drawables, inkColor);
+        if (relative != null) {
+            applyDrawableFilter(relative, inkColor);
+        }
+    }
+
+    private static void applyDrawableFilter(Drawable[] drawables, int color) {
+        if (drawables == null) {
+            return;
+        }
+        PorterDuffColorFilter filter = filterFor(color);
+        for (Drawable d : drawables) {
+            if (d != null && d.getColorFilter() != filter) {
+                d.mutate().setColorFilter(filter);
+            }
+        }
+    }
+
+    private static void clearCompoundDrawables(TextView text) {
+        Drawable[] drawables = text.getCompoundDrawables();
+        if (drawables != null) {
+            for (Drawable d : drawables) {
+                if (d != null) {
+                    d.mutate().clearColorFilter();
+                }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 17) {
+            Drawable[] relative = text.getCompoundDrawablesRelative();
+            if (relative != null) {
+                for (Drawable d : relative) {
+                    if (d != null) {
+                        d.mutate().clearColorFilter();
+                    }
+                }
+            }
+        }
+    }
 
     public static boolean isLight(int color) {
         int r = (color >> 16) & 0xFF;
@@ -50,37 +165,59 @@ public final class GlassPalette {
     }
 
     public static void tint(View view, int inkColor, int hintColor) {
-        tint(view, inkColor, hintColor, 0, false);
+        tint(view, inkColor, hintColor, false);
     }
 
-    private static void tint(View view, int inkColor, int hintColor, int depth, boolean inList) {
+    public static void tint(
+            View view, int inkColor, int hintColor, boolean tintListImages) {
+        tint(view, inkColor, hintColor, 0, false, tintListImages);
+    }
+
+    private static void tint(
+            View view,
+            int inkColor,
+            int hintColor,
+            int depth,
+            boolean inList,
+            boolean tintListImages) {
         if (view == null || depth > MAX_TINT_DEPTH) {
             return;
         }
         boolean list = inList || isRecyclerView(view);
+        if (list) {
+            ensureRecyclerTint(view, inkColor, hintColor, tintListImages);
+        }
         if (view instanceof TextView) {
             TextView text = (TextView) view;
             if (text.getTag(TAG_TEXT) == null) {
                 text.setTag(TAG_TEXT, Integer.valueOf(text.getCurrentTextColor()));
             }
-            text.setTextColor(inkColor);
+            if (text.getCurrentTextColor() != inkColor) {
+                text.setTextColor(inkColor);
+            }
             if (text.getTag(TAG_HINT) == null) {
                 text.setTag(TAG_HINT, Integer.valueOf(text.getCurrentHintTextColor()));
             }
-            text.setHintTextColor(hintColor);
+            if (text.getCurrentHintTextColor() != hintColor) {
+                text.setHintTextColor(hintColor);
+            }
+            tintCompoundDrawables(text, inkColor);
         } else if (view instanceof ImageView) {
-            if (!list) {
+            if (!list || tintListImages) {
                 ImageView image = (ImageView) view;
                 if (image.getTag(TAG_FILTER) == null) {
                     image.setTag(TAG_FILTER, new OriginalFilter(image.getColorFilter()));
                 }
-                image.setColorFilter(inkColor, PorterDuff.Mode.SRC_IN);
+                PorterDuffColorFilter filter = filterFor(inkColor);
+                if (image.getColorFilter() != filter) {
+                    image.setColorFilter(filter);
+                }
             }
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                tint(group.getChildAt(i), inkColor, hintColor, depth + 1, list);
+                tint(group.getChildAt(i), inkColor, hintColor, depth + 1, list, tintListImages);
             }
         }
     }
@@ -102,6 +239,13 @@ public final class GlassPalette {
         if (view == null || depth > MAX_TINT_DEPTH) {
             return;
         }
+        if (view instanceof RecyclerView) {
+            RecyclerView recycler = (RecyclerView) view;
+            RecyclerTint listener = sRecyclerTints.remove(recycler);
+            if (listener != null) {
+                recycler.removeOnChildAttachStateChangeListener(listener);
+            }
+        }
         if (view instanceof TextView) {
             TextView text = (TextView) view;
             Object color = text.getTag(TAG_TEXT);
@@ -114,6 +258,7 @@ public final class GlassPalette {
                 text.setHintTextColor(((Integer) hint).intValue());
             }
             text.setTag(TAG_HINT, null);
+            clearCompoundDrawables(text);
         } else if (view instanceof ImageView) {
             ImageView image = (ImageView) view;
             Object filter = image.getTag(TAG_FILTER);

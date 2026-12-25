@@ -205,8 +205,7 @@ public final class GlassSearchStyler {
 
         EditText edit = findEditText((ViewGroup) row, 3);
         int surface = GlassPalette.surface(ctx);
-        int ink = GlassPalette.ink(ctx);
-        GlassPalette.tint(column, ink, GlassPalette.hint(ctx));
+        GlassContrast.bind(card, column, false, true, false);
         boolean lightScrim = GlassPalette.isLight(surface);
         GlassSearchHost host =
                 new GlassSearchHost(

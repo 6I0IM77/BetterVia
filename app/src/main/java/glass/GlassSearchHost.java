@@ -481,8 +481,8 @@ final class GlassSearchHost extends FrameLayout {
         int count = suggestions.getChildCount();
         if (count != lastSuggestionCount) {
             lastSuggestionCount = count;
-            int ink = GlassPalette.ink(getContext());
-            GlassPalette.tint(suggestions, ink, GlassPalette.hint(getContext()));
+            int ink = GlassContrast.inkFor(card, getContext());
+            GlassPalette.tint(suggestions, ink, GlassContrast.hintFor(card, getContext()));
         }
         int height = suggestions.getHeight();
         if (height == lastListHeight) {

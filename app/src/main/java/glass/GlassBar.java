@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.os.Build;
 import android.os.SystemClock;
+import android.util.Log;
+import android.view.View;
 import android.widget.FrameLayout;
 
 public final class GlassBar extends FrameLayout {
@@ -15,6 +17,13 @@ public final class GlassBar extends FrameLayout {
 
     private final GlassSurfaceDrawable surface;
     private final GlassProgressRim rim;
+    private float radiusPx;
+    private float curvature;
+    private LiquidGlassEffect liquidEffect;
+    private boolean liquidEnabled;
+    private int liquidBlur;
+    private int liquidRefract;
+    private int liquidSpec;
     private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path blurPath = new Path();
     private int blurRadius = -1;
@@ -23,15 +32,68 @@ public final class GlassBar extends FrameLayout {
     private int outlineDensity = -1;
     private float blurElevationBase;
     private boolean shadowHosted;
+    private boolean actualLocation;
     private int shadowPaintAlpha = -1;
+    private boolean refreshScheduled;
+    private final Runnable refreshRunnable = new Runnable() {
+        @Override
+        public void run() {
+            refreshScheduled = false;
+            if (isAttachedToWindow()) {
+                invalidate();
+            }
+        }
+    };
 
     public GlassBar(Context context, float radiusPx, float curvature) {
         super(context);
         setClipChildren(false);
         setClipToPadding(false);
+        this.radiusPx = radiusPx;
+        this.curvature = curvature;
         surface = new GlassSurfaceDrawable(Color.WHITE, radiusPx, curvature);
         rim = new GlassProgressRim(context, radiusPx, curvature);
         setBackground(surface);
+        refreshLiquidGlass();
+    }
+
+    public void refreshLiquidGlass() {
+        Context ctx = getContext();
+        boolean want =
+                ctx != null
+                        && Build.VERSION.SDK_INT >= 33
+                        && GlassPrefs.liquidGlassEnabled(ctx);
+        if (want) {
+            if (liquidEffect == null) {
+                try {
+                    liquidEffect = LiquidGlassRenderer.create();
+                } catch (Throwable t) {
+                    liquidEffect = null;
+                    Log.e("BetterViaLiquid", "init failed", t);
+                }
+            }
+            liquidEnabled = liquidEffect != null;
+            liquidBlur = GlassPrefs.blur(ctx);
+            liquidRefract = GlassPrefs.liquidRefract(ctx);
+            liquidSpec = GlassPrefs.liquidSpec(ctx);
+            if (liquidEnabled) {
+                GlassUI.registerBar(this);
+            }
+        } else {
+            GlassUI.unregisterBar(this);
+            liquidEnabled = false;
+            if (liquidEffect != null) {
+                try {
+                    liquidEffect.release();
+                } catch (Throwable ignored) {
+                }
+                liquidEffect = null;
+            }
+        }
+        removeCallbacks(refreshRunnable);
+        refreshScheduled = false;
+        Log.i("BetterViaLiquid", "refresh want=" + want + " sdk=" + Build.VERSION.SDK_INT + " effect=" + (liquidEffect != null) + " blur=" + liquidBlur + " refract=" + liquidRefract + " spec=" + liquidSpec);
+        invalidate();
     }
 
     public void setSurfaceColor(int color) {
@@ -48,6 +110,8 @@ public final class GlassBar extends FrameLayout {
     }
 
     public void setShape(float radiusPx, float curvature) {
+        this.radiusPx = radiusPx;
+        this.curvature = curvature;
         surface.setRadius(radiusPx);
         surface.setCurvature(curvature);
         rim.setShape(radiusPx, curvature);
@@ -100,6 +164,14 @@ public final class GlassBar extends FrameLayout {
         invalidate();
     }
 
+    public void setActualLocation(boolean actual) {
+        this.actualLocation = actual;
+    }
+
+    public boolean usesActualLocation() {
+        return actualLocation;
+    }
+
     public void setShadowHosted(boolean hosted) {
         if (shadowHosted == hosted) {
             return;
@@ -140,10 +212,80 @@ public final class GlassBar extends FrameLayout {
 
     @Override
     public void draw(Canvas canvas) {
+        GlassContrast.refreshTint(this);
         if (!shadowHosted) {
             drawShadow(canvas, 1f);
         }
+        if (liquidEnabled
+                && liquidEffect != null
+                && getWidth() > 0
+                && getHeight() > 0
+                && canvas.isHardwareAccelerated()) {
+            View source = GlassUI.content();
+            if (source != null) {
+                try {
+                    GlassContrast.maybeSample(this);
+                    surface.setBounds(0, 0, getWidth(), getHeight());
+                    boolean ok =
+                            liquidEffect.draw(
+                                    canvas,
+                                    this,
+                                    source,
+                                    getWidth(),
+                                    getHeight(),
+                                    surface.getPath(),
+                                    radiusPx,
+                                    surface.getSurfaceColor(),
+                                    liquidBlur,
+                                    liquidRefract,
+                                    liquidSpec);
+                    if (ok) {
+                        // 液态玻璃已经画完背景，只补内容与加载进度
+                        dispatchDraw(canvas);
+                        // 背景页面（WebView / 壁纸 / 动画）变化不会通知本视图，
+                        // 因此可见期间逐帧重录并刷新，保证液态背景实时跟随。
+                        if (isShown() && getWindowVisibility() == View.VISIBLE) {
+                            // 液态玻璃需要持续跟随背景画面（包括网页视频/动画），
+                            // 按刷新率档位持续重绘，而不是只在触摸滚动时刷新。
+                            int interval = GlassPrefs.liquidFrameIntervalMs(getContext());
+                            if (interval <= 0) {
+                                postInvalidateOnAnimation();
+                            } else if (!refreshScheduled) {
+                                refreshScheduled = true;
+                                postDelayed(refreshRunnable, interval);
+                            }
+                        }
+                        return;
+                    }
+                } catch (Throwable t) {
+                    liquidEnabled = false;
+                    try {
+                        liquidEffect.release();
+                    } catch (Throwable ignored) {
+                    }
+                    liquidEffect = null;
+                    Log.e("BetterViaLiquid", "runtime error, fallback", t);
+                }
+            }
+        }
         super.draw(canvas);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        GlassContrast.unbind(this);
+        GlassUI.unregisterBar(this);
+        removeCallbacks(refreshRunnable);
+        refreshScheduled = false;
+        if (liquidEffect != null) {
+            try {
+                liquidEffect.release();
+            } catch (Throwable ignored) {
+            }
+            liquidEffect = null;
+        }
+        liquidEnabled = false;
+        super.onDetachedFromWindow();
     }
 
     @Override

@@ -2,6 +2,8 @@ package glass;
 
 import android.app.Activity;
 import android.content.Context;
+import android.hardware.display.DisplayManager;
+import android.view.Display;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
@@ -115,6 +117,18 @@ public final class GlassSettingsDialogs {
                                 new java.util.ArrayList<Integer>();
 
                         list.addSectionHeader("glass_section_material");
+                        list.addSwitchItem(
+                                "glass_liquid",
+                                "glass_liquid_hint",
+                                GlassPrefs.liquidGlassEnabled(ctx),
+                                new CompoundButton.OnCheckedChangeListener() {
+                                    @Override
+                                    public void onCheckedChanged(
+                                            CompoundButton buttonView, boolean isChecked) {
+                                        GlassPrefs.setLiquidGlassEnabled(ctx, isChecked);
+                                        GlassUI.refresh(ctx);
+                                    }
+                                });
                         addGlassSlider(
                                 ctx,
                                 list,
@@ -128,6 +142,82 @@ public final class GlassSettingsDialogs {
                                 100,
                                 "%",
                                 null);
+                        addGlassSlider(
+                                ctx,
+                                list,
+                                sliderRows,
+                                sliderDefaults,
+                                GlassPrefs.KEY_BLUR,
+                                "glass_blur",
+                                0,
+                                64,
+                                2,
+                                20,
+                                " dp",
+                                null);
+                        addGlassSlider(
+                                ctx,
+                                list,
+                                sliderRows,
+                                sliderDefaults,
+                                GlassPrefs.KEY_LIQUID_REFRACT,
+                                "glass_liquid_refract",
+                                0,
+                                100,
+                                5,
+                                65,
+                                "%",
+                                null);
+                        addGlassSlider(
+                                ctx,
+                                list,
+                                sliderRows,
+                                sliderDefaults,
+                                GlassPrefs.KEY_LIQUID_SPEC,
+                                "glass_liquid_spec",
+                                0,
+                                100,
+                                5,
+                                75,
+                                "%",
+                                null);
+                        addGlassSlider(
+                                ctx,
+                                list,
+                                sliderRows,
+                                sliderDefaults,
+                                GlassPrefs.KEY_LIQUID_REFRESH,
+                                "glass_liquid_refresh",
+                                "glass_liquid_refresh_hint",
+                                0,
+                                3,
+                                1,
+                                3,
+                                "",
+                                new ViaSliderRow.ValueFormatter() {
+                                    private final String[] keys = {
+                                        "glass_liquid_refresh_60",
+                                        "glass_liquid_refresh_120",
+                                        "glass_liquid_refresh_144"
+                                    };
+                                    private final int screenHz = currentScreenHz(ctx);
+
+                                    @Override
+                                    public String format(int value) {
+                                        if (value >= 3) {
+                                            String pattern =
+                                                    LocalizedStringProvider.getInstance()
+                                                            .get(
+                                                                    ctx,
+                                                                    "glass_liquid_refresh_follow_hz");
+                                            return pattern.replace(
+                                                    "{hz}", String.valueOf(screenHz));
+                                        }
+                                        int i = value < 0 ? 0 : value;
+                                        return LocalizedStringProvider.getInstance()
+                                                .get(ctx, keys[i]);
+                                    }
+                                });
 
                         list.addSectionHeader("glass_section_shape");
                         addGlassSlider(
@@ -505,6 +595,24 @@ public final class GlassSettingsDialogs {
                 });
     }
 
+    private static int currentScreenHz(Context ctx) {
+        try {
+            DisplayManager dm =
+                    (DisplayManager) ctx.getSystemService(Context.DISPLAY_SERVICE);
+            if (dm != null) {
+                Display display = dm.getDisplay(Display.DEFAULT_DISPLAY);
+                if (display != null) {
+                    float hz = display.getRefreshRate();
+                    if (hz > 0f) {
+                        return Math.round(hz);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return 60;
+    }
+
     private static void addGlassSlider(
             final Context ctx,
             SettingsList list,
@@ -518,11 +626,30 @@ public final class GlassSettingsDialogs {
             int def,
             String suffix,
             ViaSliderRow.ValueFormatter formatter) {
+        addGlassSlider(
+                ctx, list, rows, defaults, key, labelKey, null, min, max, step, def, suffix,
+                formatter);
+    }
+
+    private static void addGlassSlider(
+            final Context ctx,
+            SettingsList list,
+            java.util.List<Integer> rows,
+            java.util.List<Integer> defaults,
+            final String key,
+            String labelKey,
+            String hintKey,
+            int min,
+            int max,
+            int step,
+            int def,
+            String suffix,
+            ViaSliderRow.ValueFormatter formatter) {
         int value = GlassMetrics.clamp(PrefsUtils.getPrefInt(ctx, key, def), min, max);
         int index =
                 list.addSliderItem(
                         labelKey,
-                        null,
+                        hintKey,
                         min,
                         max,
                         step,

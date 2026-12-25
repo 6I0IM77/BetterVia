@@ -482,6 +482,30 @@ public class LocalizedStringProvider {
         addLocalizedString("glass_advanced", "zh-TW", "進階");
         addLocalizedString("glass_advanced", "en", "Advanced");
 
+        addLocalizedString("glass_liquid", "zh-CN", "液态玻璃背景");
+        addLocalizedString("glass_liquid", "zh-TW", "液態玻璃背景");
+        addLocalizedString("glass_liquid", "en", "Liquid glass backdrop");
+        addLocalizedString(
+                "glass_liquid_hint",
+                "zh-CN",
+                "实时模糊网页背景并加入边缘折射与高光，Android 13 及以上生效");
+        addLocalizedString(
+                "glass_liquid_hint",
+                "zh-TW",
+                "即時模糊網頁背景並加入邊緣折射與高光，Android 13 以上生效");
+        addLocalizedString(
+                "glass_liquid_hint",
+                "en",
+                "Blur the page behind the floating bars with edge refraction and highlights (Android 13+)");
+        addLocalizedString("glass_blur", "zh-CN", "背景模糊");
+        addLocalizedString("glass_blur", "zh-TW", "背景模糊");
+        addLocalizedString("glass_blur", "en", "Backdrop blur");
+        addLocalizedString("glass_liquid_refract", "zh-CN", "折射强度");
+        addLocalizedString("glass_liquid_refract", "zh-TW", "折射強度");
+        addLocalizedString("glass_liquid_refract", "en", "Refraction strength");
+        addLocalizedString("glass_liquid_spec", "zh-CN", "高光强度");
+        addLocalizedString("glass_liquid_spec", "zh-TW", "高光強度");
+        addLocalizedString("glass_liquid_spec", "en", "Highlight strength");
         addLocalizedString("glass_opacity", "zh-CN", "底色不透明度");
         addLocalizedString("glass_opacity", "zh-TW", "底色不透明度");
         addLocalizedString("glass_opacity", "en", "Tint opacity");
@@ -560,6 +584,58 @@ public class LocalizedStringProvider {
         addLocalizedString("glass_auto", "zh-CN", "自动");
         addLocalizedString("glass_auto", "zh-TW", "自動");
         addLocalizedString("glass_auto", "en", "Auto");
+        addLocalizedString("glass_liquid_refresh", "zh-CN", "背景刷新率");
+        addLocalizedString("glass_liquid_refresh", "zh-TW", "背景刷新率");
+        addLocalizedString("glass_liquid_refresh", "en", "Backdrop refresh rate");
+        addLocalizedString(
+                "glass_liquid_refresh_hint",
+                "zh-CN",
+                "限制液态玻璃背景的重绘频率，最高不超过所选档位；跟随屏幕即按当前屏幕刷新率刷新");
+        addLocalizedString(
+                "glass_liquid_refresh_hint",
+                "zh-TW",
+                "限制液態玻璃背景的重繪頻率，最高不超過所選檔位；跟隨螢幕即按目前螢幕刷新率刷新");
+        addLocalizedString(
+                "glass_liquid_refresh_hint",
+                "en",
+                "Cap how often the liquid glass backdrop repaints; Follow screen uses the current display refresh rate");
+        addLocalizedString("glass_liquid_refresh_follow", "zh-CN", "跟随屏幕");
+        addLocalizedString("glass_liquid_refresh_follow", "zh-TW", "跟隨螢幕");
+        addLocalizedString("glass_liquid_refresh_follow", "en", "Follow screen");
+        addLocalizedString("glass_liquid_refresh_follow_hz", "zh-CN", "跟随屏幕（{hz} Hz）");
+        addLocalizedString("glass_liquid_refresh_follow_hz", "zh-TW", "跟隨螢幕（{hz} Hz）");
+        addLocalizedString("glass_liquid_refresh_follow_hz", "en", "Follow screen ({hz} Hz)");
+        addLocalizedString("glass_liquid_refresh_60", "zh-CN", "60 Hz");
+        addLocalizedString("glass_liquid_refresh_60", "zh-TW", "60 Hz");
+        addLocalizedString("glass_liquid_refresh_60", "en", "60 Hz");
+        addLocalizedString("glass_liquid_refresh_120", "zh-CN", "120 Hz");
+        addLocalizedString("glass_liquid_refresh_120", "zh-TW", "120 Hz");
+        addLocalizedString("glass_liquid_refresh_120", "en", "120 Hz");
+        addLocalizedString("glass_liquid_refresh_144", "zh-CN", "144 Hz");
+        addLocalizedString("glass_liquid_refresh_144", "zh-TW", "144 Hz");
+        addLocalizedString("glass_liquid_refresh_144", "en", "144 Hz");
+
+        addLocalizedString("favicon_switch", "zh-CN", "使用网站图标");
+        addLocalizedString("favicon_switch", "zh-TW", "使用網站圖示");
+        addLocalizedString("favicon_switch", "en", "Use website icons");
+        addLocalizedString(
+                "favicon_hint",
+                "zh-CN",
+                "书签页与主页快捷方式显示网站自己的图标，替代默认星标和字母色块");
+        addLocalizedString(
+                "favicon_hint",
+                "zh-TW",
+                "書籤頁與主頁捷徑顯示網站自己的圖示，替代預設星標與字母色塊");
+        addLocalizedString(
+                "favicon_hint",
+                "en",
+                "Show each site's own icon in bookmarks and home shortcuts instead of stars or letters");
+        addLocalizedString("favicon_syncing", "zh-CN", "正在获取网站图标…");
+        addLocalizedString("favicon_syncing", "zh-TW", "正在取得網站圖示…");
+        addLocalizedString("favicon_syncing", "en", "Fetching website icons…");
+        addLocalizedString("favicon_done", "zh-CN", "已更新 {ok}/{total} 个网站图标");
+        addLocalizedString("favicon_done", "zh-TW", "已更新 {ok}/{total} 個網站圖示");
+        addLocalizedString("favicon_done", "en", "Updated {ok}/{total} website icons");
 
         addLocalizedString("glass_section_material", "zh-CN", "材质");
         addLocalizedString("glass_section_material", "zh-TW", "材質");
@@ -570,6 +646,81 @@ public class LocalizedStringProvider {
         addLocalizedString("glass_section_layout", "zh-CN", "布局");
         addLocalizedString("glass_section_layout", "zh-TW", "佈局");
         addLocalizedString("glass_section_layout", "en", "Layout");
+        addLocalizedString("glass_section_gesture", "zh-CN", "手势");
+        addLocalizedString("glass_section_gesture", "zh-TW", "手勢");
+        addLocalizedString("glass_section_gesture", "en", "Gestures");
+        addLocalizedString("glass_bottom_bar_ball", "zh-CN", "长按菜单缩成小球");
+        addLocalizedString("glass_bottom_bar_ball", "zh-TW", "長按選單縮成小球");
+        addLocalizedString("glass_bottom_bar_ball", "en", "Collapse toolbar to a ball on menu long-press");
+        addLocalizedString(
+                "glass_bottom_bar_ball_hint",
+                "zh-CN",
+                "在底部工具栏长按最右侧菜单图标，整条工具栏带动画缩成液态玻璃小球；点击小球打开菜单，长按小球展开底部工具栏");
+        addLocalizedString(
+                "glass_bottom_bar_ball_hint",
+                "zh-TW",
+                "在底部工具列長按最右側選單圖示，整條工具列帶動畫縮成液態玻璃小球；點擊小球開啟選單，長按小球展開底部工具列");
+        addLocalizedString(
+                "glass_bottom_bar_ball_hint",
+                "en",
+                "Long-press the rightmost menu icon on the bottom toolbar to collapse the whole toolbar into a liquid glass ball; tap the ball to open the menu, long-press the ball to expand the toolbar");
+        addLocalizedString("glass_bottom_bar_ball_margin", "zh-CN", "小球边距");
+        addLocalizedString("glass_bottom_bar_ball_margin", "zh-TW", "小球邊距");
+        addLocalizedString("glass_bottom_bar_ball_margin", "en", "Ball margins");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_hint",
+                "zh-CN",
+                "自定义小球距离屏幕右侧和底部的间距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_hint",
+                "zh-TW",
+                "自訂小球距離螢幕右側和底部的間距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_hint",
+                "en",
+                "Customize the ball's distance from the right and bottom edges");
+        addLocalizedString("glass_bottom_bar_ball_margin_reset", "zh-CN", "恢复默认边距");
+        addLocalizedString("glass_bottom_bar_ball_margin_reset", "zh-TW", "恢復預設邊距");
+        addLocalizedString("glass_bottom_bar_ball_margin_reset", "en", "Restore default margins");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_reset_hint",
+                "zh-CN",
+                "恢复为右边距 18 dp、底边距 33 dp");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_reset_hint",
+                "zh-TW",
+                "恢復為右邊距 18 dp、底邊距 33 dp");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_reset_hint",
+                "en",
+                "Restore right 18 dp and bottom 33 dp");
+        addLocalizedString("glass_bottom_bar_ball_margin_right", "zh-CN", "小球右边距");
+        addLocalizedString("glass_bottom_bar_ball_margin_right", "zh-TW", "小球右邊距");
+        addLocalizedString("glass_bottom_bar_ball_margin_right", "en", "Ball right margin");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_right_hint",
+                "zh-CN",
+                "小球距离屏幕右侧的间距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_right_hint", "zh-TW", "小球距離螢幕右側的間距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_right_hint",
+                "en",
+                "Distance from the right edge of the screen");
+        addLocalizedString("glass_bottom_bar_ball_margin_bottom", "zh-CN", "小球底边距");
+        addLocalizedString("glass_bottom_bar_ball_margin_bottom", "zh-TW", "小球底邊距");
+        addLocalizedString("glass_bottom_bar_ball_margin_bottom", "en", "Ball bottom margin");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_bottom_hint",
+                "zh-CN",
+                "小球距离屏幕底部的间距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_bottom_hint", "zh-TW", "小球距離螢幕底部的間距");
+        addLocalizedString(
+                "glass_bottom_bar_ball_margin_bottom_hint",
+                "en",
+                "Distance from the bottom edge of the screen");
+
         addLocalizedString("glass_section_depth", "zh-CN", "立体与阴影");
         addLocalizedString("glass_section_depth", "zh-TW", "立體與陰影");
         addLocalizedString("glass_section_depth", "en", "Depth and shadow");
@@ -2569,6 +2720,17 @@ public class LocalizedStringProvider {
                 "en",
                 "Add a share button in the download dialog box to facilitate sharing to other"
                     + " applications");
+
+        addLocalizedString("download_show_app_icon_switch", "zh-CN", "下载显示应用图标");
+        addLocalizedString("download_show_app_icon_switch", "zh-TW", "下載顯示應用圖標");
+        addLocalizedString("download_show_app_icon_switch", "en", "Show App Icon in Downloads");
+
+        addLocalizedString("download_show_app_icon_hint", "zh-CN", "在下载列表中解析并显示 APK 文件的应用图标");
+        addLocalizedString("download_show_app_icon_hint", "zh-TW", "在下載列表中解析並顯示 APK 文件的應用圖標");
+        addLocalizedString(
+                "download_show_app_icon_hint",
+                "en",
+                "Parse and show the app icon of APK files in the download list");
 
         addLocalizedString("download_dialog_share_enabled", "zh-CN", "下载分享功能已启用");
         addLocalizedString("download_dialog_share_enabled", "zh-TW", "下載分享功能已啟用");
