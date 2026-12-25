@@ -28,6 +28,7 @@ public final class SettingsSearchHelper {
         "whitelist_switch",
         "keep_screen_on_switch",
         "download_dialog_share_switch",
+        "download_show_app_icon_switch",
         "show_url_scheme_switch",
         "hide_status_bar_switch",
         "perfect_exit_switch",

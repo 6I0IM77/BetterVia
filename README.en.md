@@ -25,21 +25,24 @@ This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLG
    - Loads real favicons for homepage shortcuts and bookmarks with caching and list refresh.
    - Homepage icons are rendered with a rounded-rectangle mask (16% padding, 27% corner radius).
 
-5. **Collapse Toolbar to a Ball**
+5. **APK Icons in Downloads**
+   - Added a "Show App Icon in Downloads" switch under Basic.
+   - Parses downloaded APK files and displays their app icons, with caching and fallback.
+
+6. **Collapse Toolbar to a Ball**
    - Added a "Collapse toolbar to a ball on menu long-press" switch under Basic.
    - Long-pressing the rightmost menu icon animates the toolbar into a liquid-glass ball; tapping opens the standard Via menu; long-pressing the ball expands the toolbar.
-   - The ball uses a live liquid-glass backdrop with no bottom shadow; it is slightly smaller than the toolbar and aligned to its right edge and vertical center.
-   - The ball icon does not dynamically tint; it follows system light/dark mode (white in dark mode, black in light mode).
+   - The ball keeps its original icon and size while rendering the live liquid-glass backdrop.
 
-6. **Custom Ball Margins**
+7. **Custom Ball Margins**
    - Added a "Ball margins" submenu under Basic with right and bottom margin sliders (0–120 dp).
    - Includes "Restore default margins" (right 18 dp, bottom 33 dp).
 
-7. **App Icon & Versioning**
+8. **App Icon & Versioning**
    - Redesigned launcher icon (blue/orange folded-ribbon design).
    - Version name stays at 2.5.0; versionCode is 20261225.
 
-8. **Other Source Changes**
+9. **Other Source Changes**
    - Completed `SecurePasswordStorage` implementation (upstream contains a placeholder comment).
    - Added search index entries for new settings.
 
