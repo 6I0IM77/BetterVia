@@ -181,6 +181,18 @@ public final class GlassSettingsDialogs {
                                 75,
                                 "%",
                                 null);
+                        list.addSwitchItem(
+                                "glass_liquid_ring",
+                                "glass_liquid_ring_hint",
+                                GlassPrefs.liquidRingEnabled(ctx),
+                                new CompoundButton.OnCheckedChangeListener() {
+                                    @Override
+                                    public void onCheckedChanged(
+                                            CompoundButton buttonView, boolean isChecked) {
+                                        GlassPrefs.setLiquidRingEnabled(ctx, isChecked);
+                                        GlassUI.refresh(ctx);
+                                    }
+                                });
                         addGlassSlider(
                                 ctx,
                                 list,

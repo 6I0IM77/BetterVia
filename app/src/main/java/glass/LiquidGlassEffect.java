@@ -18,7 +18,8 @@ interface LiquidGlassEffect {
             int surfaceColor,
             int blurValue,
             int refractPercent,
-            int specPercent);
+            int specPercent,
+            boolean ringStroke);
 
     void release();
 }

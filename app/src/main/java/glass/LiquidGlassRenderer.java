@@ -43,6 +43,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
                     + "uniform float dispersion;\n"
                     + "uniform float2 lightDir;\n"
                     + "uniform float specStrength;\n"
+                    + "uniform float ringStroke;\n"
                     + "uniform float rimBandMax;\n"
                     + "uniform float4 tintColor;\n"
                     + "uniform float satFactor;\n"
@@ -90,6 +91,9 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
                     + "    float lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
                     + "    col = mix(float3(lum), col, satFactor);\n"
                     + "    col = mix(col, tintColor.rgb, tintColor.a);\n"
+                    + "    float lightBackdrop = smoothstep(0.72, 0.98, lum);\n"
+                    + "    float ringShade = clamp(1.0 - abs(d + 3.8) / 3.8, 0.0, 1.0) * cov;\n"
+                    + "    col *= 1.0 - 0.24 * ringShade * lightBackdrop * ringStroke;\n"
                     + "    float facing = dot(n, -lightDir);\n"
                     + "    float lobeF = pow(max(facing, 0.0), 4.5);\n"
                     + "    float lobeB = pow(max(-facing, 0.0), 4.5);\n"
@@ -97,7 +101,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
                     + "    float glowIn = clamp((-d - 1.0) / 2.0, 0.0, 1.0);\n"
                     + "    float glow = glowIn * pow(clamp(1.0 - (-d - 3.0) / bandW, 0.0, 1.0), 1.5) * cov;\n"
                     + "    float hair = clamp(1.0 - abs(d + 1.0) / 2.0, 0.0, 1.0) * cov;\n"
-                    + "    float spec = (hair * 0.70 * (lobeF + lobeB) + glow * 0.10 * lobeF) * specStrength;\n"
+                    + "    float spec = (hair * (0.70 * (lobeF + lobeB) + 0.55 * ringStroke) + glow * 0.10 * lobeF) * specStrength;\n"
                     + "    col += float3(spec);\n"
                     + "    col = clamp(col, float3(0.0), float3(1.0));\n"
                     + "    return half4(half3(col * cov), half(cov));\n"
@@ -148,7 +152,8 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
             int surfaceColor,
             int blurValue,
             int refractPercent,
-            int specPercent) {
+            int specPercent,
+            boolean ringStroke) {
         if (failed || Build.VERSION.SDK_INT < 33) {
             if (lastSkip == null) {
                 lastSkip = "failed/sdk";
@@ -206,8 +211,8 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
                     Math.min(0.35f, (Color.alpha(surfaceColor) / 255f) * 0.35f);
             int radiusKey = Math.round(radius * 2f);
             int effectKey = effectKey(
-                    surfaceColor, blurValue, refractPercent, specPercent, radiusKey,
-                    width, height, margin);
+                    surfaceColor, blurValue, refractPercent, specPercent, ringStroke ? 1 : 0,
+                    radiusKey, width, height, margin);
 
             boolean geometryChanged =
                     width != lastWidth
@@ -238,7 +243,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
             if (effect == null || effectKey != lastEffectKey) {
                 applyUniforms(
                         shader, margin, width, height, radius, bevel, refractPx,
-                        spec, rimBandMax, surfaceColor, tintAlpha);
+                        spec, ringStroke, rimBandMax, surfaceColor, tintAlpha);
                 RenderEffect lens = RenderEffect.createRuntimeShaderEffect(shader, "content");
                 if (blurPx > 0.01f) {
                     effect =
@@ -486,6 +491,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
             float bevel,
             float refractPx,
             float spec,
+            boolean ringStroke,
             float rimBandMax,
             int surfaceColor,
             float tintAlpha) {
@@ -501,6 +507,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
         sh.setFloatUniform("dispersion", 0.10f);
         sh.setFloatUniform("lightDir", LIGHT_X, LIGHT_Y);
         sh.setFloatUniform("specStrength", spec);
+        sh.setFloatUniform("ringStroke", ringStroke ? 1f : 0f);
         sh.setFloatUniform("rimBandMax", rimBandMax);
         sh.setFloatUniform(
                 "tintColor",
@@ -516,6 +523,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
             int blurValue,
             int refractPercent,
             int specPercent,
+            int ringStroke,
             int radiusKey,
             int width,
             int height,
@@ -525,6 +533,7 @@ final class LiquidGlassRenderer implements LiquidGlassEffect {
         h = h * 31 + blurValue;
         h = h * 31 + refractPercent;
         h = h * 31 + specPercent;
+        h = h * 31 + ringStroke;
         h = h * 31 + radiusKey;
         h = h * 31 + width;
         h = h * 31 + height;

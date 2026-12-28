@@ -24,6 +24,7 @@ public final class GlassBar extends FrameLayout {
     private int liquidBlur;
     private int liquidRefract;
     private int liquidSpec;
+    private boolean liquidRing;
     private final Paint blurPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path blurPath = new Path();
     private int blurRadius = -1;
@@ -76,6 +77,7 @@ public final class GlassBar extends FrameLayout {
             liquidBlur = GlassPrefs.blur(ctx);
             liquidRefract = GlassPrefs.liquidRefract(ctx);
             liquidSpec = GlassPrefs.liquidSpec(ctx);
+            liquidRing = GlassPrefs.liquidRingEnabled(ctx);
             if (liquidEnabled) {
                 GlassUI.registerBar(this);
             }
@@ -92,7 +94,7 @@ public final class GlassBar extends FrameLayout {
         }
         removeCallbacks(refreshRunnable);
         refreshScheduled = false;
-        Log.i("BetterViaLiquid", "refresh want=" + want + " sdk=" + Build.VERSION.SDK_INT + " effect=" + (liquidEffect != null) + " blur=" + liquidBlur + " refract=" + liquidRefract + " spec=" + liquidSpec);
+        Log.i("BetterViaLiquid", "refresh want=" + want + " sdk=" + Build.VERSION.SDK_INT + " effect=" + (liquidEffect != null) + " blur=" + liquidBlur + " refract=" + liquidRefract + " spec=" + liquidSpec + " ring=" + liquidRing);
         invalidate();
     }
 
@@ -249,7 +251,8 @@ public final class GlassBar extends FrameLayout {
                                     surface.getSurfaceColor(),
                                     liquidBlur,
                                     liquidRefract,
-                                    liquidSpec);
+                                    liquidSpec,
+                                    liquidRing);
                     if (ok) {
                         // 液态玻璃已经画完背景，只补内容与加载进度
                         dispatchDraw(canvas);

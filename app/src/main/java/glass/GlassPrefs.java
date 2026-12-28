@@ -34,6 +34,8 @@ public final class GlassPrefs {
 
     public static final String KEY_LIQUID_SPEC = "glass_liquid_spec";
 
+    public static final String KEY_LIQUID_RING = "glass_liquid_ring";
+
     public static final String KEY_LIQUID_REFRESH = "glass_liquid_refresh";
 
     public static final String KEY_BOTTOM_BAR_BALL = "glass_bottom_bar_ball";
@@ -183,6 +185,15 @@ public final class GlassPrefs {
         return GlassMetrics.clamp(PrefsUtils.getPrefInt(ctx, KEY_LIQUID_SPEC, 75), 0, 100);
     }
 
+    public static boolean liquidRingEnabled(Context ctx) {
+        return PrefsUtils.getPrefBoolean(ctx, KEY_LIQUID_RING, true);
+    }
+
+    public static void setLiquidRingEnabled(Context ctx, boolean enabled) {
+        PrefsUtils.putPrefBoolean(ctx, KEY_LIQUID_RING, enabled);
+        sRevision++;
+    }
+
     /** 0=60Hz, 1=120Hz, 2=144Hz, 3=跟随屏幕；返回 0 表示不限制（跟随屏幕）。 */
     public static int liquidRefreshHz(Context ctx) {
         int idx = PrefsUtils.getPrefInt(ctx, KEY_LIQUID_REFRESH, 3);
@@ -310,6 +321,7 @@ public final class GlassPrefs {
         PrefsUtils.putPrefInt(ctx, KEY_BALL_MARGIN_BOTTOM, DEFAULT_BALL_MARGIN_BOTTOM);
         PrefsUtils.putPrefInt(ctx, KEY_LIQUID_REFRACT, 65);
         PrefsUtils.putPrefInt(ctx, KEY_LIQUID_SPEC, 75);
+        PrefsUtils.putPrefBoolean(ctx, KEY_LIQUID_RING, true);
         PrefsUtils.putPrefInt(ctx, KEY_LIQUID_REFRESH, 3);
         PrefsUtils.putPrefInt(ctx, KEY_BLUR, 20);
         PrefsUtils.putPrefInt(ctx, KEY_OPACITY, 100);

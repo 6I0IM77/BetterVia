@@ -506,6 +506,21 @@ public class LocalizedStringProvider {
         addLocalizedString("glass_liquid_spec", "zh-CN", "高光强度");
         addLocalizedString("glass_liquid_spec", "zh-TW", "高光強度");
         addLocalizedString("glass_liquid_spec", "en", "Highlight strength");
+        addLocalizedString("glass_liquid_ring", "zh-CN", "高光描边");
+        addLocalizedString("glass_liquid_ring", "zh-TW", "高光描邊");
+        addLocalizedString("glass_liquid_ring", "en", "Highlight outline");
+        addLocalizedString(
+                "glass_liquid_ring_hint",
+                "zh-CN",
+                "沿液态玻璃完整轮廓绘制一圈高光描边，关闭后仅保留受光方向的边缘高光");
+        addLocalizedString(
+                "glass_liquid_ring_hint",
+                "zh-TW",
+                "沿液態玻璃完整輪廓繪製一圈高光描邊，關閉後僅保留受光方向的邊緣高光");
+        addLocalizedString(
+                "glass_liquid_ring_hint",
+                "en",
+                "Draw a highlight stroke around the whole liquid glass contour; turn off to keep only the directional edge highlight");
         addLocalizedString("glass_opacity", "zh-CN", "底色不透明度");
         addLocalizedString("glass_opacity", "zh-TW", "底色不透明度");
         addLocalizedString("glass_opacity", "en", "Tint opacity");

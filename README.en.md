@@ -10,6 +10,8 @@ This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLG
 1. **Liquid Glass Backdrop**
    - Added a "Liquid glass backdrop" switch for toolbar, menu cards, and panels.
    - Adjustable backdrop blur, refraction strength, and highlight strength, rendered in real time from the page/wallpaper behind the glass.
+   - Added a "Highlight outline" switch under Modern Floating → Material (on by default): draws a full highlight stroke around the entire liquid-glass contour; turning it off keeps only the directional edge highlight.
+   - On light and pure-white pages, an inner dark contrast band is added automatically so the highlight outline stays visible against white backgrounds; dark pages keep the original look.
    - Via's native search bar is left unchanged.
 
 2. **Backdrop Refresh Rate**
