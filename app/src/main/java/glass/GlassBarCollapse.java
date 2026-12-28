@@ -800,14 +800,19 @@ final class GlassBarCollapse {
             paint.setColor(Color.WHITE);
             float w = b.width();
             float h = b.height();
-            float halfLen = w * 0.43f;
-            float spacing = h * 0.30f;
-            float cx = b.exactCenterX();
-            float cy = b.exactCenterY();
-            paint.setStrokeWidth(Math.max(1f, w * 0.13f));
-            canvas.drawLine(cx - halfLen, cy - spacing, cx + halfLen, cy - spacing, paint);
-            canvas.drawLine(cx - halfLen, cy, cx + halfLen, cy, paint);
-            canvas.drawLine(cx - halfLen, cy + spacing, cx + halfLen, cy + spacing, paint);
+            float unit = Math.min(w, h) / 24f;
+            float left = b.exactCenterX() - 12f * unit;
+            float top = b.exactCenterY() - 12f * unit;
+            paint.setStrokeWidth(Math.max(1f, unit * 1.9f));
+            // 节奏三横：三横左对齐、长短错落（长 / 短 / 中）
+            drawBar(canvas, left, top, unit, 7.2f, 20.1f);
+            drawBar(canvas, left, top, unit, 12.0f, 13.7f);
+            drawBar(canvas, left, top, unit, 16.8f, 16.9f);
+        }
+
+        private void drawBar(Canvas canvas, float left, float top, float unit, float y, float endX) {
+            float cy = top + y * unit;
+            canvas.drawLine(left + 4.5f * unit, cy, left + endX * unit, cy, paint);
         }
 
         @Override

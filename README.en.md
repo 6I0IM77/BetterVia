@@ -32,7 +32,7 @@ This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLG
 6. **Collapse Toolbar to a Ball**
    - Added a "Collapse toolbar to a ball on menu long-press" switch under Basic.
    - Long-pressing the rightmost menu icon animates the toolbar into a liquid-glass ball; tapping opens the standard Via menu; long-pressing the ball expands the toolbar.
-   - The ball keeps its original icon and size while rendering the live liquid-glass backdrop.
+   - The ball keeps its original size and renders the live liquid-glass backdrop; its menu icon is a refined left-aligned staggered three-line design (long / short / medium).
 
 7. **Custom Ball Margins**
    - Added a "Ball margins" submenu under Basic with right and bottom margin sliders (0–120 dp).
