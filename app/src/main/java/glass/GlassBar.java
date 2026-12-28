@@ -78,12 +78,14 @@ public final class GlassBar extends FrameLayout {
             liquidRefract = GlassPrefs.liquidRefract(ctx);
             liquidSpec = GlassPrefs.liquidSpec(ctx);
             liquidRing = GlassPrefs.liquidRingEnabled(ctx);
+            rim.setRingAligned(liquidEnabled && liquidRing);
             if (liquidEnabled) {
                 GlassUI.registerBar(this);
             }
         } else {
             GlassUI.unregisterBar(this);
             liquidEnabled = false;
+            rim.setRingAligned(false);
             if (liquidEffect != null) {
                 try {
                     liquidEffect.release();

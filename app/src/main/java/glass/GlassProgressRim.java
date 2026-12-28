@@ -30,6 +30,7 @@ final class GlassProgressRim {
 
     private float radiusPx;
     private float curvature;
+    private boolean ringAligned;
     private int builtWidth = -1;
     private int builtHeight = -1;
     private float builtRadius = -1f;
@@ -62,6 +63,14 @@ final class GlassProgressRim {
         }
         this.radiusPx = radiusPx;
         this.curvature = curvature;
+        builtWidth = -1;
+    }
+
+    void setRingAligned(boolean aligned) {
+        if (ringAligned == aligned) {
+            return;
+        }
+        ringAligned = aligned;
         builtWidth = -1;
     }
 
@@ -194,11 +203,25 @@ final class GlassProgressRim {
         builtRadius = radiusPx;
         builtCurvature = curvature;
         length = 0f;
-        rect.set(insetPx, insetPx, width - insetPx, height - insetPx);
-        if (rect.width() <= 1f || rect.height() <= 1f) {
-            return;
+        if (ringAligned) {
+            // 液态玻璃高光描边由圆角矩形 SDF 绘制（d=-1px 为高光中心），
+            // 进度环中心对齐到同一轮廓，避免左右两端弧线错位。
+            float inset = strokePx * 0.5f + 1f;
+            rect.set(inset, inset, width - inset, height - inset);
+            if (rect.width() <= 1f || rect.height() <= 1f) {
+                return;
+            }
+            float outerRadius = Math.min(radiusPx, Math.min(width, height) * 0.5f);
+            float r = Math.max(0f, outerRadius - inset);
+            path.reset();
+            path.addRoundRect(rect, r, r, Path.Direction.CW);
+        } else {
+            rect.set(insetPx, insetPx, width - insetPx, height - insetPx);
+            if (rect.width() <= 1f || rect.height() <= 1f) {
+                return;
+            }
+            path.set(GlassPath.create(rect, Math.max(0f, radiusPx - insetPx), curvature));
         }
-        path.set(GlassPath.create(rect, Math.max(0f, radiusPx - insetPx), curvature));
         measure.setPath(path, false);
         length = measure.getLength();
     }
