@@ -47,6 +47,7 @@ final class GlassContrast {
         final boolean tintListImages;
         final boolean adaptive;
         final boolean respectFollowTransparent;
+        final boolean ballIcon;
         boolean hasTone;
         boolean dark;
         boolean pending;
@@ -54,11 +55,17 @@ final class GlassContrast {
         ViewTreeObserver.OnPreDrawListener preDraw;
         ViewTreeObserver preDrawOwner;
 
-        Binding(View root, boolean tintListImages, boolean adaptive, boolean respectFollowTransparent) {
+        Binding(
+                View root,
+                boolean tintListImages,
+                boolean adaptive,
+                boolean respectFollowTransparent,
+                boolean ballIcon) {
             this.root = new WeakReference<View>(root);
             this.tintListImages = tintListImages;
             this.adaptive = adaptive;
             this.respectFollowTransparent = respectFollowTransparent;
+            this.ballIcon = ballIcon;
         }
     }
 
@@ -70,11 +77,32 @@ final class GlassContrast {
             final boolean tintListImages,
             final boolean adaptive,
             final boolean respectFollowTransparent) {
+        bindInternal(
+                bar, tintRoot, tintListImages, adaptive, respectFollowTransparent, false);
+    }
+
+    /** 小球图标只跟随系统深浅色，浅色模式下使用柔和墨色。 */
+    static void bindBallIcon(final GlassBar bar, final View tintRoot) {
+        bindInternal(bar, tintRoot, false, false, false, true);
+    }
+
+    private static void bindInternal(
+            final GlassBar bar,
+            final View tintRoot,
+            final boolean tintListImages,
+            final boolean adaptive,
+            final boolean respectFollowTransparent,
+            final boolean ballIcon) {
         if (bar == null || tintRoot == null) {
             return;
         }
         Binding binding =
-                new Binding(tintRoot, tintListImages, adaptive, respectFollowTransparent);
+                new Binding(
+                        tintRoot,
+                        tintListImages,
+                        adaptive,
+                        respectFollowTransparent,
+                        ballIcon);
         if (adaptive && sHasGlobalTone) {
             binding.hasTone = true;
             binding.dark = sGlobalDark;
@@ -219,7 +247,7 @@ final class GlassContrast {
         int hint;
         if (!binding.adaptive
                 || (binding.respectFollowTransparent && GlassPrefs.followTransparent(ctx))) {
-            ink = GlassPalette.ink(ctx);
+            ink = binding.ballIcon ? GlassPalette.ballInk(ctx) : GlassPalette.ink(ctx);
             hint = GlassPalette.hint(ctx);
         } else {
             boolean dark;

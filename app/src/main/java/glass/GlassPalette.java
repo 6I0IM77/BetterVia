@@ -160,6 +160,16 @@ public final class GlassPalette {
         return ctx == null ? 0xFF000000 : ColorUtils.getTextColor(ctx);
     }
 
+    /** 浅色模式下悬浮小球图标使用柔和半透明深灰，避免纯黑图标在浅色玻璃上过于抢眼。 */
+    public static final int BALL_LIGHT_INK = 0xB3000000;
+
+    public static int ballInk(Context ctx) {
+        if (ctx != null && ColorUtils.isDark(ctx)) {
+            return ink(ctx);
+        }
+        return BALL_LIGHT_INK;
+    }
+
     public static int hint(Context ctx) {
         return ctx == null ? 0xFF666666 : ColorUtils.getHintColor(ctx);
     }

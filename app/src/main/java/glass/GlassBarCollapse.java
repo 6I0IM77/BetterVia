@@ -213,8 +213,8 @@ final class GlassBarCollapse {
             LogUtils.log(TAG + " 添加小球失败: " + t);
             return;
         }
-        // 小球图标只跟随系统深浅色（深色白 / 浅色黑），不按背景亮度动态变色。
-        GlassContrast.bind(b, b, false, false, false);
+        // 小球图标只跟随系统深浅色（深色白 / 浅色柔和深灰），不按背景亮度动态变色。
+        GlassContrast.bindBallIcon(b, b);
         ball = b;
         ballIcon = icon;
         lastShape = Integer.MIN_VALUE;
