@@ -1,8 +1,9 @@
 # BetterVia (Modified Fork)
 
-This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia), based on upstream 2.5.0. Original author: JiGuro.
+This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia), based on upstream 2.6.0. Original author: JiGuro.
 
-- Version: **2.5.0** (versionCode `20261225`)
+- Version: **2.6.0** (versionCode `20270101`)
+- Upstream sync: aligned with upstream 2.6.0 (Via 7.7.0 support, CustomTabs modern floating, new launcher icon, new online preview UI, etc.)
 - Requirements: LSPosed / LSPatch, module scope: Via browser
 
 ## Changes Compared With Upstream
@@ -43,7 +44,7 @@ This repository is forked from [JiGuroLGC/BetterVia](https://github.com/JiGuroLG
 
 8. **App Icon & Versioning**
    - Redesigned launcher icon (blue/orange folded-ribbon design).
-   - Version name stays at 2.5.0; versionCode is 20261225.
+   - Version name is 2.6.0; versionCode is 20270101.
 
 9. **Other Source Changes**
    - Completed `SecurePasswordStorage` implementation (upstream contains a placeholder comment).

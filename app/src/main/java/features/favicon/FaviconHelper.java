@@ -136,7 +136,8 @@ public final class FaviconHelper {
     }
 
     /**
-     * Via 书签页通过 z31.d(Context, host) 读取 favicons/<md5(host)>。
+     * Via 书签页通过图标缓存类读取 favicons/<md5(host)>：
+     * Via 7.7.0 为 cz0.l(Context, host)，旧版本为 z31.d(Context, host)。
      * 外部缓存可能被系统或 Via 清理，这里兜底从模块私有缓存返回图标；
      * 若仍缺失则在后台抓取并按该约定落盘，随后刷新书签列表。
      */
@@ -144,76 +145,86 @@ public final class FaviconHelper {
         if (bookmarkLoaderHooked) return;
         synchronized (FaviconHelper.class) {
             if (bookmarkLoaderHooked) return;
-            try {
-                XposedHelpers.findAndHookMethod(
-                        "z31",
-                        cl,
-                        "d",
-                        Context.class,
-                        String.class,
-                        new XC_MethodHook() {
-                            @Override
-                            protected void afterHookedMethod(MethodHookParam param) {
-                                try {
-                                    Context c = (Context) param.args[0];
-                                    if (c == null
-                                            || !PrefsUtils.getPrefBoolean(c, KEY_ENABLE, false)) {
-                                        return;
-                                    }
-                                    if (param.getResult() != null) return;
-                                    final String host = normalizeHostArg((String) param.args[1]);
-                                    if (host.isEmpty()) return;
-                                    final String key = md5Hex(host);
-                                    final File pf =
-                                            new File(privateBookmarkDir(c), privateBookmarkKey(host));
-                                    Bitmap cached = BOOKMARK_MEM_CACHE.get(key);
-                                    if (cached == null || cached.isRecycled()) {
-                                        if (isValidFile(pf)) cached = decodeFile(pf);
-                                        if (cached != null) BOOKMARK_MEM_CACHE.put(key, cached);
-                                    }
-                                    if (cached != null) {
-                                        param.setResult(cached);
-                                        return;
-                                    }
-                                    // 缺失图标：后台抓取一次（同一 host 5 分钟内不重复触发）
-                                    long now = System.currentTimeMillis();
-                                    Long last = BOOKMARK_ATTEMPTS.get(key);
-                                    if (last != null && now - last < 5 * 60 * 1000L) return;
-                                    BOOKMARK_ATTEMPTS.put(key, now);
-                                    final Context app = c.getApplicationContext();
-                                    EXECUTOR.execute(
-                                            new Runnable() {
-                                                @Override
-                                                public void run() {
-                                                    try {
-                                                        Site s = new Site(host, host.toLowerCase(Locale.ROOT));
-                                                        s.urls.add("https://" + host + "/");
-                                                        boolean ok = processSite(app, s);
-                                                        if (ok) {
-                                                            BOOKMARK_MEM_CACHE.remove(key);
-                                                            clearViaIconCache(app);
-                                                            MAIN.post(
-                                                                    new Runnable() {
-                                                                        @Override
-                                                                        public void run() {
-                                                                            refreshBookmarkLists(
-                                                                                    currentActivity
-                                                                                            .get());
-                                                                        }
-                                                                    });
-                                                        }
-                                                    } catch (Throwable ignored) {
-                                                    }
-                                                }
-                                            });
-                                } catch (Throwable ignored) {
-                                }
-                            }
-                        });
+            if (hookBookmarkLoader(cl, "cz0", "l") || hookBookmarkLoader(cl, "z31", "d")) {
                 bookmarkLoaderHooked = true;
-            } catch (Throwable t) {
-                Log.w(TAG, "bookmark loader hook skipped: " + t);
             }
+        }
+    }
+
+    private static boolean hookBookmarkLoader(
+            final ClassLoader cl, final String className, final String methodName) {
+        try {
+            XposedHelpers.findAndHookMethod(
+                    className,
+                    cl,
+                    methodName,
+                    Context.class,
+                    String.class,
+                    new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            try {
+                                Context c = (Context) param.args[0];
+                                if (c == null
+                                        || !PrefsUtils.getPrefBoolean(c, KEY_ENABLE, false)) {
+                                    return;
+                                }
+                                if (param.getResult() != null) return;
+                                final String host = normalizeHostArg((String) param.args[1]);
+                                if (host.isEmpty()) return;
+                                final String key = md5Hex(host);
+                                final File pf =
+                                        new File(privateBookmarkDir(c), privateBookmarkKey(host));
+                                Bitmap cached = BOOKMARK_MEM_CACHE.get(key);
+                                if (cached == null || cached.isRecycled()) {
+                                    if (isValidFile(pf)) cached = decodeFile(pf);
+                                    if (cached != null) BOOKMARK_MEM_CACHE.put(key, cached);
+                                }
+                                if (cached != null) {
+                                    param.setResult(cached);
+                                    return;
+                                }
+                                // 缺失图标：后台抓取一次（同一 host 5 分钟内不重复触发）
+                                long now = System.currentTimeMillis();
+                                Long last = BOOKMARK_ATTEMPTS.get(key);
+                                if (last != null && now - last < 5 * 60 * 1000L) return;
+                                BOOKMARK_ATTEMPTS.put(key, now);
+                                final Context app = c.getApplicationContext();
+                                EXECUTOR.execute(
+                                        new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                try {
+                                                    Site s = new Site(
+                                                            host, host.toLowerCase(Locale.ROOT));
+                                                    s.urls.add("https://" + host + "/");
+                                                    boolean ok = processSite(app, s);
+                                                    if (ok) {
+                                                        BOOKMARK_MEM_CACHE.remove(key);
+                                                        clearViaIconCache(app);
+                                                        MAIN.post(
+                                                                new Runnable() {
+                                                                    @Override
+                                                                    public void run() {
+                                                                        refreshBookmarkLists(
+                                                                                currentActivity
+                                                                                        .get());
+                                                                    }
+                                                                });
+                                                    }
+                                                } catch (Throwable ignored) {
+                                                }
+                                            }
+                                        });
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    });
+            Log.w(TAG, "bookmark loader hooked: " + className + "." + methodName);
+            return true;
+        } catch (Throwable t) {
+            Log.d(TAG, "bookmark loader skip " + className + "." + methodName + ": " + t);
+            return false;
         }
     }
 
@@ -967,6 +978,13 @@ public final class FaviconHelper {
 
     private static void clearViaIconCache(Context ctx) {
         try {
+            Class<?> cls = Class.forName("cz0", false, ctx.getClassLoader());
+            Object inst = cls.getMethod("i").invoke(null);
+            cls.getMethod("h").invoke(inst);
+            return;
+        } catch (Throwable ignored) {
+        }
+        try {
             Class<?> cls = Class.forName("z31", false, ctx.getClassLoader());
             Object inst = cls.getMethod("c").invoke(null);
             cls.getMethod("a").invoke(inst);
@@ -996,14 +1014,11 @@ public final class FaviconHelper {
                     || cn.endsWith(".RecyclerView")) {
                 Object adapter = invokeNoArg(v, "getAdapter");
                 if (adapter != null) {
-                    String an = adapter.getClass().getName();
-                    if (an.equals("ki") || an.endsWith(".ki")) {
-                        try {
-                            adapter.getClass().getMethod("notifyDataSetChanged").invoke(adapter);
-                        } catch (Throwable ignored) {
-                        }
-                        return;
+                    try {
+                        adapter.getClass().getMethod("notifyDataSetChanged").invoke(adapter);
+                    } catch (Throwable ignored) {
                     }
+                    return;
                 }
             }
         } catch (Throwable ignored) {

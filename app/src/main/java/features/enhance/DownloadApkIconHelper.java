@@ -61,7 +61,6 @@ public final class DownloadApkIconHelper {
 
     private static final String DELEGATE_CLASS = "mark.via.download.DownloadTaskViewDelegate";
     private static final String HOLDER_CLASS = "mark.via.download.DownloadTaskViewDelegate$d";
-    private static final String TASK_CLASS = "rp0";
 
     private static final String VIEW_TAG_KEY_NAME = "bettervia_apk_icon_bind_key";
     private static final int ICON_CACHE_SIZE = 96;
@@ -150,123 +149,185 @@ public final class DownloadApkIconHelper {
         try {
             final Class<?> delegateClass = cl.loadClass(DELEGATE_CLASS);
             final Class<?> holderClass = cl.loadClass(HOLDER_CLASS);
-            final Class<?> taskClass = cl.loadClass(TASK_CLASS);
-            final Class<?> cacheKeyClass = cl.loadClass(DELEGATE_CLASS + "$j");
 
-            // Via 自带的 APK 图标异步加载（G -> i -> u）在 Android 17 上会解析失败，
+            // Via 7.7.0 重构了下载条目绑定：J/K 为全量/局部绑定，F 获取图标，N 发起异步加载，
+            // 任务类也从 rp0 变为 rl0。7.6.1 及更早版本仍使用 C/D/y/G + rp0，按方法签名自动识别。
+            Method bindMethod = findDelegateMethod(delegateClass, holderClass, "J", 2);
+            boolean newApi = bindMethod != null;
+            if (!newApi) {
+                bindMethod = findDelegateMethod(delegateClass, holderClass, "C", 2);
+            }
+            if (bindMethod == null) {
+                debugLog("[BetterVia] 下载显示应用图标 Hook 安装失败: 未找到条目绑定方法");
+                return;
+            }
+            final Class<?> taskClass = bindMethod.getParameterTypes()[1];
+            final String bindName = bindMethod.getName();
+            final String refreshName = newApi ? "K" : "D";
+            final String iconName = newApi ? "F" : "y";
+            final String asyncName = newApi ? "N" : "G";
+            Method asyncMethod = null;
+            for (Method m : delegateClass.getDeclaredMethods()) {
+                if (m.getName().equals(asyncName)
+                        && m.getParameterCount() == 4
+                        && m.getParameterTypes()[0] == Context.class
+                        && m.getParameterTypes()[1] == taskClass) {
+                    asyncMethod = m;
+                    break;
+                }
+            }
+            final Class<?> cacheKeyClass =
+                    asyncMethod != null ? asyncMethod.getParameterTypes()[2] : cl.loadClass(DELEGATE_CLASS + "$j");
+
+            // Via 自带的 APK 图标异步加载在 Android 17 上会解析失败，
             // 完成后还会通过局部刷新把默认文件图标重新写回 ImageView，覆盖模块已设置的图标。
             // 开启模块时跳过 APK 的这条原始异步链路，非 APK（图片/视频等）保持原逻辑。
-            XposedHelpers.findAndHookMethod(
-                    delegateClass,
-                    "G",
-                    Context.class,
-                    taskClass,
-                    cacheKeyClass,
-                    int.class,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void beforeHookedMethod(MethodHookParam param) {
-                            try {
-                                if (!sEnabled) return;
-                                TaskInfo info =
-                                        param.args != null && param.args.length > 1
-                                                ? TaskInfo.from(param.args[1])
-                                                : null;
-                                if (info != null && info.isApk() && info.isCompleted()) {
-                                    param.setResult(null);
+            try {
+                XposedHelpers.findAndHookMethod(
+                        delegateClass,
+                        asyncName,
+                        Context.class,
+                        taskClass,
+                        cacheKeyClass,
+                        int.class,
+                        new XC_MethodHook() {
+                            @Override
+                            protected void beforeHookedMethod(MethodHookParam param) {
+                                try {
+                                    if (!sEnabled) return;
+                                    TaskInfo info =
+                                            param.args != null && param.args.length > 1
+                                                    ? TaskInfo.from(param.args[1])
+                                                    : null;
+                                    if (info != null && info.isApk() && info.isCompleted()) {
+                                        param.setResult(null);
+                                    }
+                                } catch (Throwable ignored) {
                                 }
-                            } catch (Throwable ignored) {
                             }
-                        }
-                    });
+                        });
+            } catch (Throwable t) {
+                debugLog("[BetterVia] 下载图标跳过原始异步加载 Hook 失败: " + t);
+            }
 
-            XposedHelpers.findAndHookMethod(
-                    delegateClass,
-                    "C",
-                    holderClass,
-                    taskClass,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            try {
-                                onBind(
-                                        appCtx,
-                                        param.thisObject,
-                                        param.args != null && param.args.length > 0
-                                                ? param.args[0]
-                                                : null,
-                                        param.args != null && param.args.length > 1
-                                                ? param.args[1]
-                                                : null);
-                            } catch (Throwable t) {
-                                debugLog("[BetterVia] 下载图标绑定处理异常: " + t);
-                            }
-                        }
-                    });
-
-            XposedHelpers.findAndHookMethod(
-                    delegateClass,
-                    "D",
-                    holderClass,
-                    taskClass,
-                    List.class,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            try {
-                                onBind(
-                                        appCtx,
-                                        param.thisObject,
-                                        param.args != null && param.args.length > 0
-                                                ? param.args[0]
-                                                : null,
-                                        param.args != null && param.args.length > 1
-                                                ? param.args[1]
-                                                : null);
-                            } catch (Throwable t) {
-                                debugLog("[BetterVia] 下载图标局部刷新异常: " + t);
-                            }
-                        }
-                    });
-
-            XposedHelpers.findAndHookMethod(
-                    delegateClass,
-                    "y",
-                    Context.class,
-                    taskClass,
-                    new XC_MethodHook() {
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam param) {
-                            try {
-                                if (param.method instanceof Method) {
-                                    sIconMethod = (Method) param.method;
+            try {
+                XposedHelpers.findAndHookMethod(
+                        delegateClass,
+                        bindName,
+                        holderClass,
+                        taskClass,
+                        new XC_MethodHook() {
+                            @Override
+                            protected void afterHookedMethod(MethodHookParam param) {
+                                try {
+                                    onBind(
+                                            appCtx,
+                                            param.thisObject,
+                                            param.args != null && param.args.length > 0
+                                                    ? param.args[0]
+                                                    : null,
+                                            param.args != null && param.args.length > 1
+                                                    ? param.args[1]
+                                                    : null);
+                                } catch (Throwable t) {
+                                    debugLog("[BetterVia] 下载图标绑定处理异常: " + t);
                                 }
-                                if (!sEnabled) return;
-                                Context c =
-                                        param.args != null
-                                                        && param.args.length > 0
-                                                        && param.args[0] instanceof Context
-                                                ? (Context) param.args[0]
-                                                : appCtx;
-                                TaskInfo info =
-                                        param.args != null && param.args.length > 1
-                                                ? TaskInfo.from(param.args[1])
-                                                : null;
-                                if (info == null || !info.isApk() || !info.isCompleted()) return;
-                                Drawable cached = getCachedDrawable(c, info);
-                                if (cached != null) {
-                                    param.setResult(cached);
-                                }
-                            } catch (Throwable t) {
-                                debugLog("[BetterVia] 下载图标获取处理异常: " + t);
                             }
-                        }
-                    });
+                        });
+            } catch (Throwable t) {
+                debugLog("[BetterVia] 下载图标绑定 Hook 失败: " + t);
+            }
 
-            debugLog("[BetterVia] 下载显示应用图标 Hook 已安装: " + DELEGATE_CLASS);
+            try {
+                XposedHelpers.findAndHookMethod(
+                        delegateClass,
+                        refreshName,
+                        holderClass,
+                        taskClass,
+                        List.class,
+                        new XC_MethodHook() {
+                            @Override
+                            protected void afterHookedMethod(MethodHookParam param) {
+                                try {
+                                    onBind(
+                                            appCtx,
+                                            param.thisObject,
+                                            param.args != null && param.args.length > 0
+                                                    ? param.args[0]
+                                                    : null,
+                                            param.args != null && param.args.length > 1
+                                                    ? param.args[1]
+                                                    : null);
+                                } catch (Throwable t) {
+                                    debugLog("[BetterVia] 下载图标局部刷新处理异常: " + t);
+                                }
+                            }
+                        });
+            } catch (Throwable t) {
+                debugLog("[BetterVia] 下载图标局部刷新 Hook 失败: " + t);
+            }
+
+            try {
+                XposedHelpers.findAndHookMethod(
+                        delegateClass,
+                        iconName,
+                        Context.class,
+                        taskClass,
+                        new XC_MethodHook() {
+                            @Override
+                            protected void afterHookedMethod(MethodHookParam param) {
+                                try {
+                                    if (param.method instanceof Method) {
+                                        sIconMethod = (Method) param.method;
+                                    }
+                                    if (!sEnabled) return;
+                                    Context c =
+                                            param.args != null
+                                                            && param.args.length > 0
+                                                            && param.args[0] instanceof Context
+                                                    ? (Context) param.args[0]
+                                                    : appCtx;
+                                    TaskInfo info =
+                                            param.args != null && param.args.length > 1
+                                                    ? TaskInfo.from(param.args[1])
+                                                    : null;
+                                    if (info == null || !info.isApk() || !info.isCompleted()) return;
+                                    Drawable cached = getCachedDrawable(c, info);
+                                    if (cached != null) {
+                                        param.setResult(cached);
+                                    }
+                                } catch (Throwable t) {
+                                    debugLog("[BetterVia] 下载图标获取处理异常: " + t);
+                                }
+                            }
+                        });
+            } catch (Throwable t) {
+                debugLog("[BetterVia] 下载图标获取 Hook 失败: " + t);
+            }
+
+            debugLog(
+                    "[BetterVia] 下载显示应用图标 Hook 已安装: "
+                            + DELEGATE_CLASS
+                            + " api="
+                            + (newApi ? "7.7+" : "legacy")
+                            + " task="
+                            + taskClass.getSimpleName());
         } catch (Throwable t) {
             debugLog("[BetterVia] 下载显示应用图标 Hook 安装失败: " + t);
         }
+    }
+
+    private static Method findDelegateMethod(
+            Class<?> delegateClass, Class<?> holderClass, String name, int paramCount) {
+        for (Method m : delegateClass.getDeclaredMethods()) {
+            if (!m.getName().equals(name) || m.getParameterCount() != paramCount) continue;
+            Class<?>[] types = m.getParameterTypes();
+            if (types.length > 0
+                    && (types[0] == holderClass || types[0].isAssignableFrom(holderClass))) {
+                return m;
+            }
+        }
+        return null;
     }
 
     private static void onBind(

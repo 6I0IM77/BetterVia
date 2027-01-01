@@ -1,8 +1,9 @@
 # BetterVia（修改版）
 
-本仓库 fork 自上游项目 [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia)，基于上游 2.5.0 源码修改，原作者为 JiGuro，原项目描述为“让 Via 变得更好 / Make Via Better”。
+本仓库 fork 自上游项目 [JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia)，基于上游 2.6.0 源码修改，原作者为 JiGuro，原项目描述为“让 Via 变得更好 / Make Via Better”。
 
-- 当前版本：**2.5.0**（versionCode `20261225`）
+- 当前版本：**2.6.0**（versionCode `20270101`）
+- 上游同步：已对齐上游 2.6.0（Via 7.7.0 支持、CustomTabs 现代悬浮、新版应用图标、在线预览新版 UI 等）
 - 适用环境：LSPosed / LSPatch 等 Xposed 框架，作用域为 Via 浏览器
 - 发行页面：见本仓库的 Releases
 
@@ -47,7 +48,7 @@
 
 8. **应用图标与版本管理**
    - 重新设计并替换应用图标（蓝橙折线方案）。
-   - 版本为 2.5.0
+   - 版本为 2.6.0（仅随上游版本升级，自研改动不单独递增版本号）
 
 9. **其他源码调整**
    - 补全隐私锁安全存储 `SecurePasswordStorage` 实现（上游仓库中此处为占位注释）。
@@ -71,4 +72,4 @@
 
 - 上游项目：[JiGuroLGC/BetterVia](https://github.com/JiGuroLGC/BetterVia)
 - 原作者：JiGuro
-- 本仓库仅在上游 2.5.0 基础上做功能修改与问题修复，请遵守上游原有的使用声明与许可证（见 `LICENSES/` 目录及上游仓库说明）。
+- 本仓库在上游 2.6.0 基础上做功能修改与问题修复，请遵守上游原有的使用声明与许可证（见 `LICENSES/` 目录及上游仓库说明）。
